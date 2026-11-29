@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -7,7 +8,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const dataDir = path.join(__dirname, 'data')
 const storePath = path.join(dataDir, 'store.json')
 
-const ADMIN_PIN = process.env.ADMIN_PIN || '2026'
+// Single Super-Admin Account (Email + Password only)
+const SUPER_ADMIN_EMAIL = (process.env.SUPER_ADMIN_EMAIL || 'admin@nutrifieldagro.in').toLowerCase()
+const SUPER_ADMIN_PASSWORD = process.env.SUPER_ADMIN_PASSWORD || 'Nutrifield@2026'
+const activeAdminSessions = new Map() // token -> { email, createdAt }
 
 const PLACES = {
   shimla: { name: 'Shimla, Himachal Pradesh', lat: 31.1048, lon: 77.1734 },
@@ -16,6 +20,68 @@ const PLACES = {
   solan: { name: 'Solan, Himachal Pradesh', lat: 30.9045, lon: 77.0967 },
   kullu: { name: 'Kullu Valley, HP', lat: 31.9579, lon: 77.1095 },
 }
+
+const DEFAULT_CATALOG = [
+  { id: 'bb-essence-250', name: 'Pure Blueberry Botanical Essence (250ml)', category: 'Blueberry Essence', unitPrice: 680, unitCost: 340, stock: 240, unitsSold: 68 },
+  { id: 'bb-concentrate-500', name: 'Cold-Pressed Blueberry Concentrate (500ml)', category: 'Blueberry Essence', unitPrice: 1250, unitCost: 650, stock: 150, unitsSold: 42 },
+  { id: 'bb-dried-pack', name: 'Orchard-Sealed Blueberry Pack (200g)', category: 'Blueberry Essence', unitPrice: 490, unitCost: 230, stock: 310, unitsSold: 95 },
+  { id: 'apple-gala-m9', name: 'Gala Schnico Red (HDP Apple M9)', category: 'HDP Nursery', unitPrice: 240, unitCost: 135, stock: 3200, unitsSold: 620 },
+  { id: 'apple-jeromine-mm106', name: 'Jeromine / Redlum Gala (MM106)', category: 'HDP Nursery', unitPrice: 220, unitCost: 120, stock: 2800, unitsSold: 480 },
+  { id: 'blueberry-southern-highbush', name: 'Southern Highbush Blueberry Sapling', category: 'HDP Nursery', unitPrice: 320, unitCost: 175, stock: 1400, unitsSold: 310 },
+  { id: 'persimmon-fuyu', name: 'Fuyu Non-Astringent Persimmon', category: 'HDP Nursery', unitPrice: 290, unitCost: 160, stock: 950, unitsSold: 190 },
+  { id: 'rootstock-m9-mm106', name: 'Clonal Rootstocks (M9 / MM106)', category: 'HDP Nursery', unitPrice: 140, unitCost: 75, stock: 4500, unitsSold: 850 },
+  { id: 'nf-apple-calbor', name: 'NutriField CalBor Orchard Pro', category: 'Specialty Nutrition', unitPrice: 850, unitCost: 480, stock: 180, unitsSold: 54 },
+  { id: 'nf-berry-acid-fert', name: 'BerryAcid 14-07-14 + Fe', category: 'Specialty Nutrition', unitPrice: 920, unitCost: 520, stock: 140, unitsSold: 38 },
+  { id: 'nf-micro-chelate-6', name: 'NutriChelate Zn-B-Fe-Mg Blend', category: 'Specialty Nutrition', unitPrice: 640, unitCost: 340, stock: 220, unitsSold: 61 },
+  { id: 'nf-humic-carbon', name: 'LivingSoil Humic + Seaweed Consortia', category: 'Specialty Nutrition', unitPrice: 780, unitCost: 410, stock: 195, unitsSold: 49 },
+  { id: 'nf-soil-balance', name: 'Custom Lab-Matched Soil Blend', category: 'Specialty Nutrition', unitPrice: 1450, unitCost: 820, stock: 90, unitsSold: 27 },
+  { id: 'nf-orchard-sprayer', name: 'SmartMist Power Orchard Sprayer', category: 'Specialty Nutrition', unitPrice: 4200, unitCost: 2750, stock: 34, unitsSold: 12 },
+]
+
+const DEFAULT_ORDERS = [
+  {
+    id: 'NF-ORD-4101',
+    customerName: 'Vikram Negi',
+    phoneMasked: '+91 97XXXXXX09',
+    location: 'Rohru, Shimla',
+    itemsSummary: 'Gala Schnico Red (HDP Apple M9) × 150',
+    category: 'HDP Nursery',
+    quantity: 150,
+    revenue: 36000,
+    cost: 20250,
+    profit: 15750,
+    status: 'Delivered',
+    createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
+  },
+  {
+    id: 'NF-ORD-4102',
+    customerName: 'Kavita Verma',
+    phoneMasked: '+91 98XXXXXX64',
+    location: 'Solan, Himachal Pradesh',
+    itemsSummary: 'Cold-Pressed Blueberry Concentrate × 12, Pure Blueberry Botanical Essence × 18',
+    category: 'Blueberry Essence',
+    quantity: 30,
+    revenue: 27240,
+    cost: 13920,
+    profit: 13320,
+    status: 'Dispatched',
+    createdAt: new Date(Date.now() - 86400000 * 1.5).toISOString(),
+  },
+  {
+    id: 'NF-ORD-4103',
+    customerName: 'Harish Kumar',
+    phoneMasked: '+91 94XXXXXX31',
+    location: 'Sonipat, Haryana',
+    itemsSummary: 'NutriField CalBor Orchard Pro × 10, LivingSoil Humic + Seaweed × 8',
+    category: 'Specialty Nutrition',
+    quantity: 18,
+    revenue: 14740,
+    cost: 8080,
+    profit: 6660,
+    status: 'Confirmed',
+    createdAt: new Date(Date.now() - 3600000 * 9).toISOString(),
+  },
+]
 
 function maskPhone(phone = '') {
   const digits = String(phone).replace(/\D/g, '')
@@ -28,6 +94,8 @@ function readStore() {
     if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true })
     if (!fs.existsSync(storePath)) {
       const seed = {
+        catalog: DEFAULT_CATALOG,
+        orders: DEFAULT_ORDERS,
         soilTests: [
           {
             id: 'NF-SOIL-1041',
@@ -81,7 +149,7 @@ function readStore() {
         auditLog: [
           {
             id: 'AUD-1',
-            action: 'System initialized with DPDP Act 2023 phone masking enabled',
+            action: 'Super-Admin sales & profit control initialized (DPDP Act 2023 enabled)',
             actor: 'System',
             at: new Date().toISOString(),
           },
@@ -90,15 +158,45 @@ function readStore() {
       fs.writeFileSync(storePath, JSON.stringify(seed, null, 2))
       return seed
     }
-    return JSON.parse(fs.readFileSync(storePath, 'utf8'))
+    const parsed = JSON.parse(fs.readFileSync(storePath, 'utf8'))
+    // Backfill new Super-Admin fields cleanly if loading an earlier store.json
+    let dirty = false
+    if (!Array.isArray(parsed.catalog) || parsed.catalog.length === 0) {
+      parsed.catalog = DEFAULT_CATALOG
+      dirty = true
+    }
+    if (!Array.isArray(parsed.orders)) {
+      parsed.orders = DEFAULT_ORDERS
+      dirty = true
+    }
+    if (dirty) writeStore(parsed)
+    return parsed
   } catch {
-    return { soilTests: [], nurseryRequests: [], enquiries: [], auditLog: [] }
+    return {
+      catalog: DEFAULT_CATALOG,
+      orders: DEFAULT_ORDERS,
+      soilTests: [],
+      nurseryRequests: [],
+      enquiries: [],
+      auditLog: [],
+    }
   }
 }
 
 function writeStore(data) {
   if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true })
   fs.writeFileSync(storePath, JSON.stringify(data, null, 2))
+}
+
+function requireSuperAdmin(req, res) {
+  const authHeader = String(req.headers.authorization || '')
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
+  const session = activeAdminSessions.get(token)
+  if (!session) {
+    res.status(401).json({ error: 'Super Admin login required.' })
+    return null
+  }
+  return session
 }
 
 // Simple in-memory rate limiter & OTP attempt guard
@@ -121,11 +219,57 @@ function makeCode(prefix) {
   return `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`
 }
 
+function computeAnalytics(store) {
+  const orders = store.orders || []
+  const catalog = store.catalog || []
+
+  let grossRevenue = 0
+  let totalCost = 0
+  let netProfit = 0
+  let totalUnitsSold = 0
+
+  const byCategory = {
+    'Blueberry Essence': { revenue: 0, profit: 0, units: 0 },
+    'HDP Nursery': { revenue: 0, profit: 0, units: 0 },
+    'Specialty Nutrition': { revenue: 0, profit: 0, units: 0 },
+  }
+
+  for (const ord of orders) {
+    grossRevenue += Number(ord.revenue || 0)
+    totalCost += Number(ord.cost || 0)
+    netProfit += Number(ord.profit || 0)
+    totalUnitsSold += Number(ord.quantity || 0)
+    const cat = byCategory[ord.category] ? ord.category : 'HDP Nursery'
+    byCategory[cat].revenue += Number(ord.revenue || 0)
+    byCategory[cat].profit += Number(ord.profit || 0)
+    byCategory[cat].units += Number(ord.quantity || 0)
+  }
+
+  const catalogLifetimeRevenue = catalog.reduce((s, c) => s + c.unitPrice * c.unitsSold, 0)
+  const catalogLifetimeProfit = catalog.reduce((s, c) => s + (c.unitPrice - c.unitCost) * c.unitsSold, 0)
+
+  const combinedRevenue = grossRevenue + catalogLifetimeRevenue
+  const combinedProfit = netProfit + catalogLifetimeProfit
+  const profitMarginPct =
+    combinedRevenue > 0 ? Math.round((combinedProfit / combinedRevenue) * 1000) / 10 : 0
+
+  return {
+    totalOrders: orders.length,
+    totalUnitsSold,
+    orderRevenue: grossRevenue,
+    orderProfit: netProfit,
+    grossRevenue: combinedRevenue,
+    totalCost: combinedRevenue - combinedProfit,
+    netProfit: combinedProfit,
+    profitMarginPct,
+    byCategory,
+  }
+}
+
 export function createApiApp() {
   const app = express()
   app.use(express.json({ limit: '1mb' }))
 
-  // Baseline security headers
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('X-Frame-Options', 'SAMEORIGIN')
@@ -141,7 +285,7 @@ export function createApiApp() {
     })
   })
 
-  // Server-proxied live Open-Meteo weather with graceful fallback
+  // Live Open-Meteo weather proxy
   app.get('/api/weather', async (req, res) => {
     const placeKey = String(req.query.place || 'shimla').toLowerCase()
     const place = PLACES[placeKey] || PLACES.shimla
@@ -201,7 +345,7 @@ export function createApiApp() {
     }
   })
 
-  // Indicative AI Crop Advisory (never gives pesticide dosages)
+  // Indicative Crop Advisory
   app.post('/api/ask-ai', (req, res) => {
     const q = String(req.body?.question || '').trim()
     const lang = req.body?.lang === 'hi' ? 'hi' : 'en'
@@ -263,10 +407,73 @@ export function createApiApp() {
       steps,
       disclaimer:
         lang === 'hi'
-          ? 'यह सलाह केवल मार्गदर्शक (indicative) है। हम यहाँ कीटनाशक (pesticide) की खुराक नहीं देते। सटीक निदान के लिए हमारे कृषि विशेषज्ञ से बात करें।'
+          ? 'यह सलाह केवल मार्गदर्शक (indicative) है। हम यहाँ कीटनाशक की खुराक नहीं देते। सटीक निदान के लिए हमारे कृषि विशेषज्ञ से बात करें।'
           : 'Advice is indicative. We do not give pesticide doses here. Speak with a Nutrifield agronomist for plot-specific confirmation.',
       generatedAt: new Date().toISOString(),
     })
+  })
+
+  // Customer Basket Order Checkout (Updates Super Admin Sales, Revenue, Profit & Stock!)
+  app.post('/api/orders', (req, res) => {
+    const ip = req.ip || 'local'
+    if (!checkRateLimit(`ord:${ip}`, 20)) {
+      return res.status(429).json({ error: 'Too many requests. Please wait a minute.' })
+    }
+    const { customerName, phone, location, items, consentPrivacy } = req.body || {}
+    if (!customerName || !phone || !location || !consentPrivacy) {
+      return res.status(400).json({
+        error: 'Please fill Name, Mobile Number, Village/City, and tick the privacy consent box.',
+      })
+    }
+
+    const store = readStore()
+    const lineItems = Array.isArray(items) ? items : []
+    let revenue = 0
+    let cost = 0
+    let totalQty = 0
+    const summaryParts = []
+    let primaryCategory = 'Blueberry Essence'
+
+    for (const line of lineItems) {
+      const qty = Math.max(1, Number(line.quantity) || 1)
+      const catItem = store.catalog.find((c) => c.id === line.id)
+      const unitPrice = catItem ? catItem.unitPrice : Number(line.unitPrice) || 240
+      const unitCost = catItem ? catItem.unitCost : Math.round(unitPrice * 0.55)
+      revenue += unitPrice * qty
+      cost += unitCost * qty
+      totalQty += qty
+      summaryParts.push(`${catItem?.name || line.name || line.id} × ${qty}`)
+      if (catItem) {
+        primaryCategory = catItem.category
+        catItem.unitsSold += qty
+        catItem.stock = Math.max(0, catItem.stock - qty)
+      }
+    }
+
+    const order = {
+      id: makeCode('NF-ORD'),
+      customerName: String(customerName).trim().slice(0, 80),
+      phoneMasked: maskPhone(phone),
+      location: String(location).trim().slice(0, 100),
+      itemsSummary: summaryParts.join(', ') || 'Direct Orchard Order',
+      category: primaryCategory,
+      quantity: totalQty || 1,
+      revenue,
+      cost,
+      profit: Math.max(0, revenue - cost),
+      status: 'Pending',
+      createdAt: new Date().toISOString(),
+    }
+
+    store.orders.unshift(order)
+    store.auditLog.unshift({
+      id: makeCode('AUD'),
+      action: `New Basket Order ${order.id} (₹${order.revenue.toLocaleString('en-IN')} · Profit ₹${order.profit.toLocaleString('en-IN')})`,
+      actor: 'Customer Checkout',
+      at: new Date().toISOString(),
+    })
+    writeStore(store)
+    res.status(201).json({ ok: true, order })
   })
 
   // Book Soil / Leaf Test
@@ -324,7 +531,7 @@ export function createApiApp() {
       phoneMasked: maskPhone(phone),
       village: String(village).trim().slice(0, 100),
       plantName: String(plantName).trim().slice(0, 100),
-      quantity: Math.max(10, Number(quantity) || 100),
+      quantity: Math.max(1, Number(quantity) || 10),
       plantingSeason: String(plantingSeason || 'Winter Dormant').trim().slice(0, 60),
       status: 'Availability Requested',
       createdAt: new Date().toISOString(),
@@ -332,7 +539,7 @@ export function createApiApp() {
     store.nurseryRequests.unshift(record)
     store.auditLog.unshift({
       id: makeCode('AUD'),
-      action: `Nursery sapling enquiry ${record.id} for ${record.plantName}`,
+      action: `Nursery enquiry ${record.id} for ${record.plantName}`,
       actor: 'Farmer Web App',
       at: new Date().toISOString(),
     })
@@ -340,7 +547,7 @@ export function createApiApp() {
     res.status(201).json({ ok: true, enquiry: record })
   })
 
-  // General / Product / Dealer / Story Enquiries
+  // General / Contact Enquiries
   app.post('/api/enquiries', (req, res) => {
     const ip = req.ip || 'local'
     if (!checkRateLimit(`enq:${ip}`, 20)) {
@@ -375,7 +582,7 @@ export function createApiApp() {
     res.status(201).json({ ok: true, enquiry: record })
   })
 
-  // Phone OTP Demo Login (with attempt limits & neutral response)
+  // Phone OTP Demo Login
   app.post('/api/auth/otp/request', (req, res) => {
     const phone = String(req.body?.phone || '').replace(/\D/g, '')
     if (phone.length < 10) {
@@ -385,7 +592,7 @@ export function createApiApp() {
     if (existing && existing.lockedUntil && Date.now() < existing.lockedUntil) {
       return res.status(429).json({ error: 'Too many tries. Please wait 10 minutes.' })
     }
-    const code = '123456' // Demo OTP for client review; swap with SMS provider in production
+    const code = '123456'
     otpStore.set(phone, { code, tries: 0, expiresAt: Date.now() + 300000, lockedUntil: 0 })
     res.json({
       ok: true,
@@ -399,21 +606,13 @@ export function createApiApp() {
     const phone = String(req.body?.phone || '').replace(/\D/g, '')
     const code = String(req.body?.code || '').trim()
     const entry = otpStore.get(phone)
-    if (!entry) {
-      return res.status(400).json({ error: 'OTP expired. Please request a new code.' })
-    }
-    if (entry.lockedUntil && Date.now() < entry.lockedUntil) {
-      return res.status(429).json({ error: 'Too many tries. Please wait 10 minutes.' })
-    }
-    if (Date.now() > entry.expiresAt) {
+    if (!entry || Date.now() > entry.expiresAt) {
       return res.status(400).json({ error: 'OTP expired. Please request a new code.' })
     }
     if (code !== entry.code) {
       entry.tries += 1
-      if (entry.tries >= 5) {
-        entry.lockedUntil = Date.now() + 600000
-      }
-      return res.status(401).json({ error: 'Incorrect 6-digit code. Please check and try again.' })
+      if (entry.tries >= 5) entry.lockedUntil = Date.now() + 600000
+      return res.status(401).json({ error: 'Incorrect 6-digit code.' })
     }
     otpStore.delete(phone)
     res.json({
@@ -427,17 +626,49 @@ export function createApiApp() {
     })
   })
 
-  // Admin Console API (PIN-protected)
-  app.get('/api/admin/overview', (req, res) => {
-    const pin = String(req.headers['x-admin-pin'] || '')
-    if (pin !== ADMIN_PIN) {
-      return res.status(401).json({ error: 'Invalid Admin PIN.' })
+  // ==================== SINGLE SUPER-ADMIN AUTH & CONTROL ====================
+  app.post('/api/admin/login', (req, res) => {
+    const email = String(req.body?.email || '').trim().toLowerCase()
+    const password = String(req.body?.password || '')
+    if (email !== SUPER_ADMIN_EMAIL || password !== SUPER_ADMIN_PASSWORD) {
+      return res.status(401).json({
+        error: 'Invalid Super Admin email or password. Access restricted to authorized owner.',
+      })
     }
+    const token = crypto.randomBytes(24).toString('hex')
+    activeAdminSessions.set(token, { email, createdAt: Date.now() })
     const store = readStore()
+    store.auditLog.unshift({
+      id: makeCode('AUD'),
+      action: `Super Admin signed in (${email})`,
+      actor: 'Super Admin',
+      at: new Date().toISOString(),
+    })
+    writeStore(store)
+    res.json({ ok: true, token, email, role: 'Super Admin' })
+  })
+
+  app.post('/api/admin/logout', (req, res) => {
+    const authHeader = String(req.headers.authorization || '')
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
+    activeAdminSessions.delete(token)
+    res.json({ ok: true })
+  })
+
+  app.get('/api/admin/overview', (req, res) => {
+    const session = requireSuperAdmin(req, res)
+    if (!session) return
+    const store = readStore()
+    const analytics = computeAnalytics(store)
     res.json({
       ok: true,
-      role: 'Company Admin',
+      role: 'Super Admin',
+      email: session.email,
+      analytics,
+      catalog: store.catalog,
+      orders: store.orders,
       counts: {
+        orders: store.orders.length,
         soilTests: store.soilTests.length,
         nurseryRequests: store.nurseryRequests.length,
         enquiries: store.enquiries.length,
@@ -445,15 +676,75 @@ export function createApiApp() {
       soilTests: store.soilTests,
       nurseryRequests: store.nurseryRequests,
       enquiries: store.enquiries,
-      auditLog: store.auditLog.slice(0, 25),
+      auditLog: store.auditLog.slice(0, 30),
     })
   })
 
-  app.patch('/api/admin/records/:type/:id', (req, res) => {
-    const pin = String(req.headers['x-admin-pin'] || '')
-    if (pin !== ADMIN_PIN) {
-      return res.status(401).json({ error: 'Invalid Admin PIN.' })
+  // Record a Direct / Walk-in / Dealer Sale from Super Admin
+  app.post('/api/admin/sales', (req, res) => {
+    const session = requireSuperAdmin(req, res)
+    if (!session) return
+    const { customerName, location, productId, quantity } = req.body || {}
+    const store = readStore()
+    const item = store.catalog.find((c) => c.id === productId)
+    if (!item) return res.status(400).json({ error: 'Select a valid product.' })
+    const qty = Math.max(1, Number(quantity) || 1)
+    const revenue = item.unitPrice * qty
+    const cost = item.unitCost * qty
+    const profit = Math.max(0, revenue - cost)
+
+    item.unitsSold += qty
+    item.stock = Math.max(0, item.stock - qty)
+
+    const order = {
+      id: makeCode('NF-ORD'),
+      customerName: String(customerName || 'Direct Orchard Buyer').trim().slice(0, 80),
+      phoneMasked: '+91 Direct Sale',
+      location: String(location || 'Shimla / Sonipat').trim().slice(0, 100),
+      itemsSummary: `${item.name} × ${qty}`,
+      category: item.category,
+      quantity: qty,
+      revenue,
+      cost,
+      profit,
+      status: 'Delivered',
+      createdAt: new Date().toISOString(),
     }
+    store.orders.unshift(order)
+    store.auditLog.unshift({
+      id: makeCode('AUD'),
+      action: `Direct sale ${order.id}: ${item.name} × ${qty} (Profit ₹${profit.toLocaleString('en-IN')})`,
+      actor: session.email,
+      at: new Date().toISOString(),
+    })
+    writeStore(store)
+    res.status(201).json({ ok: true, order, analytics: computeAnalytics(store) })
+  })
+
+  // Update Product Price, Cost & Stock (Full Profit Control)
+  app.patch('/api/admin/catalog/:id', (req, res) => {
+    const session = requireSuperAdmin(req, res)
+    if (!session) return
+    const store = readStore()
+    const item = store.catalog.find((c) => c.id === req.params.id)
+    if (!item) return res.status(404).json({ error: 'Product not found.' })
+    if (req.body?.unitPrice !== undefined) item.unitPrice = Math.max(1, Number(req.body.unitPrice) || item.unitPrice)
+    if (req.body?.unitCost !== undefined) item.unitCost = Math.max(0, Number(req.body.unitCost) || item.unitCost)
+    if (req.body?.stock !== undefined) item.stock = Math.max(0, Number(req.body.stock) || 0)
+
+    store.auditLog.unshift({
+      id: makeCode('AUD'),
+      action: `Updated ${item.name}: Price ₹${item.unitPrice}, Cost ₹${item.unitCost}, Stock ${item.stock}`,
+      actor: session.email,
+      at: new Date().toISOString(),
+    })
+    writeStore(store)
+    res.json({ ok: true, item, analytics: computeAnalytics(store) })
+  })
+
+  app.patch('/api/admin/records/:type/:id', (req, res) => {
+    const session = requireSuperAdmin(req, res)
+    if (!session) return
     const { type, id } = req.params
     const status = String(req.body?.status || '').trim().slice(0, 40)
     const store = readStore()
@@ -467,7 +758,7 @@ export function createApiApp() {
     store.auditLog.unshift({
       id: makeCode('AUD'),
       action: `Updated ${id} status -> ${item.status}`,
-      actor: 'Company Admin',
+      actor: session.email,
       at: new Date().toISOString(),
     })
     writeStore(store)

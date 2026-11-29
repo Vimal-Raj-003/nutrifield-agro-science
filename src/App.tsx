@@ -17,7 +17,6 @@ import { LivingGardenBackdrop } from './components/LivingGardenBackdrop'
 import type { Lang } from './data/content'
 import { apiJson } from './lib/api'
 import { useNatureAudio } from './lib/useNatureAudio'
-import { AdminConsolePage } from './pages/AccountPrivacyAdminPages'
 import {
   ALL_BASKET_ITEMS,
   AboutView,
@@ -28,6 +27,7 @@ import {
   SoilLabView,
   type PageKey,
 } from './pages/PortalPages'
+import { SuperAdminPage } from './pages/SuperAdminPage'
 
 interface FlyingItem {
   id: number
@@ -36,16 +36,37 @@ interface FlyingItem {
   fromY: number
   toX: number
   toY: number
+  qty: number
 }
 
-const PAGE_SCENES: Record<PageKey, string> = {
-  home: '/images/photos/hero-apple-orchard.jpg',
-  products: '/images/photos/blueberry-orchard.jpg',
-  nursery: '/images/photos/hdp-nursery.jpg',
-  'soil-test': '/images/photos/soil-testing-lab.jpg',
-  about: '/images/photos/smart-farmer-orchard.jpg',
-  contact: '/images/photos/hero-apple-orchard.jpg',
-  admin: '/images/photos/hero-apple-orchard.jpg',
+// Scroll-driven visual sequences for every page (Berry -> Essence -> Sealed Pack, Polyhouse -> Care -> Orchard, etc.)
+const PAGE_SCROLL_SEQUENCES: Record<PageKey, string[]> = {
+  home: [
+    '/images/photos/hero-apple-orchard.jpg',
+    '/images/photos/blueberry-orchard.jpg',
+    '/images/photos/hdp-nursery.jpg',
+    '/images/photos/soil-testing-lab.jpg',
+  ],
+  products: [
+    '/images/photos/blueberry-orchard.jpg',
+    '/images/photos/blueberry-essence-extract.jpg',
+    '/images/photos/blueberry-pack-seal.jpg',
+  ],
+  nursery: [
+    '/images/photos/hdp-nursery.jpg',
+    '/images/photos/nursery-sapling-care.jpg',
+    '/images/photos/hero-apple-orchard.jpg',
+  ],
+  'soil-test': [
+    '/images/photos/soil-sample-collect.jpg',
+    '/images/photos/soil-testing-lab.jpg',
+  ],
+  about: [
+    '/images/photos/smart-farmer-orchard.jpg',
+    '/images/photos/hero-apple-orchard.jpg',
+  ],
+  contact: ['/images/photos/hero-apple-orchard.jpg'],
+  admin: ['/images/photos/hero-apple-orchard.jpg'],
 }
 
 function parseRoute(pathname: string): PageKey {
@@ -64,14 +85,16 @@ export default function App() {
   const [page, setPage] = useState<PageKey>(() =>
     typeof window !== 'undefined' ? parseRoute(window.location.pathname) : 'home',
   )
+  const [scrollStage, setScrollStage] = useState(0)
   const [mobileMenu, setMobileMenu] = useState(false)
   const natureAudio = useNatureAudio()
 
-  // Unified Basket + Fly-Into-Basket animation state
+  // Unified Orchard Bucket + Dramatic Jump-Into-Bucket Animation
   const basketBtnRef = useRef<HTMLButtonElement>(null)
   const [basket, setBasket] = useState<Record<string, number>>({})
   const [basketOpen, setBasketOpen] = useState(false)
-  const [basketPulse, setBasketPulse] = useState(false)
+  const [basketBounce, setBasketBounce] = useState(false)
+  const [lastAddedPop, setLastAddedPop] = useState<string | null>(null)
   const [flyingItems, setFlyingItems] = useState<FlyingItem[]>([])
 
   const [bName, setBName] = useState('')
@@ -93,6 +116,33 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
+  // Preload all scroll sequence scenes so scroll crossfades are instant & silky
+  useEffect(() => {
+    const unique = new Set(Object.values(PAGE_SCROLL_SEQUENCES).flat())
+    unique.forEach((src) => {
+      const img = new Image()
+      img.src = src
+    })
+  }, [])
+
+  // Real Scroll-Driven Background Transition Listener
+  useEffect(() => {
+    setScrollStage(0)
+    const seq = PAGE_SCROLL_SEQUENCES[page] || PAGE_SCROLL_SEQUENCES.home
+    if (seq.length <= 1) return
+
+    const onScroll = () => {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll))
+      const idx = Math.min(seq.length - 1, Math.floor(progress * seq.length))
+      setScrollStage(idx)
+    }
+
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [page])
+
   const navigate = (next: PageKey) => {
     setPage(next)
     setMobileMenu(false)
@@ -103,6 +153,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  // Dramatic "Jump High & Fall Straight Into Bucket" Animation
   const handlePick = (
     id: string,
     delta: number,
@@ -122,15 +173,18 @@ export default function App() {
           fromY: fromRect.top + fromRect.height / 2,
           toX: toRect.left + toRect.width / 2,
           toY: toRect.top + toRect.height / 2,
+          qty: delta,
         },
       ])
       window.setTimeout(() => {
-        setBasketPulse(true)
-        window.setTimeout(() => setBasketPulse(false), 360)
-      }, 480)
+        setBasketBounce(true)
+        setLastAddedPop(`+${delta}`)
+        window.setTimeout(() => setBasketBounce(false), 450)
+        window.setTimeout(() => setLastAddedPop(null), 900)
+      }, 600)
       window.setTimeout(() => {
         setFlyingItems((prev) => prev.filter((item) => item.id !== flyId))
-      }, 720)
+      }, 860)
     }
 
     setBasket((prev) => {
@@ -148,26 +202,29 @@ export default function App() {
     0,
   )
 
+  // Checkout directly to /api/orders so Super Admin Revenue, Profit & Stock update live!
   const submitBasket = async (e: React.FormEvent) => {
     e.preventDefault()
     setBErr(null)
     setBBusy(true)
     try {
-      const summary = Object.entries(basket)
-        .map(([id, q]) => `${ALL_BASKET_ITEMS[id]?.name || id} x ${q}`)
-        .join(', ')
-      const res = await apiJson<{ enquiry: { id: string } }>('/api/nursery-enquiries', {
+      const items = Object.entries(basket).map(([id, quantity]) => ({
+        id,
+        name: ALL_BASKET_ITEMS[id]?.name || id,
+        unitPrice: ALL_BASKET_ITEMS[id]?.price || 240,
+        quantity,
+      }))
+      const res = await apiJson<{ order: { id: string } }>('/api/orders', {
         method: 'POST',
         body: JSON.stringify({
-          farmerName: bName,
+          customerName: bName,
           phone: bPhone,
-          village: bVillage,
-          plantName: summary || 'Nutrifield Basket Order',
-          quantity: pickedCount || 1,
+          location: bVillage,
+          items,
           consentPrivacy: bConsent,
         }),
       })
-      setBRef(res.enquiry.id)
+      setBRef(res.order.id)
       setBasket({})
     } catch (err) {
       setBErr(err instanceof Error ? err.message : 'Unable to submit order.')
@@ -187,7 +244,7 @@ export default function App() {
 
   if (page === 'admin') {
     return (
-      <div className="min-h-screen bg-[#FBFCF8] text-[#0E2A1D]">
+      <div className="min-h-screen bg-[#F4F7F2] text-[#0E2A1D]">
         <header className="sticky top-0 z-40 bg-[#0B1F14] text-white px-5 py-3.5 flex items-center justify-between">
           <button type="button" onClick={() => navigate('home')} className="cursor-pointer">
             <NutrifieldLogo />
@@ -200,42 +257,56 @@ export default function App() {
             ← Back to Website
           </button>
         </header>
-        <AdminConsolePage />
+        <SuperAdminPage />
       </div>
     )
   }
 
+  const activeSequence = PAGE_SCROLL_SEQUENCES[page] || PAGE_SCROLL_SEQUENCES.home
+  const activeScene = activeSequence[Math.min(scrollStage, activeSequence.length - 1)]
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen w-full flex flex-col text-white selection:bg-[#F2B705] selection:text-[#0E2A1D]">
-        {/* Single Crisp Unmerged Natural Backdrop + Butterflies */}
-        <LivingGardenBackdrop activeScene={PAGE_SCENES[page]} />
+        {/* Scroll-Driven Living Garden Backdrop + Butterflies */}
+        <LivingGardenBackdrop activeScene={activeScene} />
 
-        {/* Fly-Into-Basket Arcing Thumbnail Layer */}
-        <div className="pointer-events-none fixed inset-0 z-[90]" aria-hidden="true">
+        {/* Dramatic Jump-Into-Bucket Flying Thumbnail Layer */}
+        <div className="pointer-events-none fixed inset-0 z-[95]" aria-hidden="true">
           <AnimatePresence>
-            {flyingItems.map((item) => (
-              <motion.img
-                key={item.id}
-                src={item.image}
-                alt=""
-                initial={{ x: item.fromX - 20, y: item.fromY - 20, scale: 1, opacity: 0.95 }}
-                animate={{
-                  x: [item.fromX - 20, (item.fromX + item.toX) / 2, item.toX - 14],
-                  y: [item.fromY - 20, Math.min(item.fromY, item.toY) - 90, item.toY - 14],
-                  scale: [1, 1.1, 0.35],
-                  opacity: [0.95, 1, 0.2],
-                }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="fixed top-0 left-0 w-10 h-10 rounded-full object-cover border-2 border-[#F2B705] shadow-xl"
-              />
-            ))}
+            {flyingItems.map((item) => {
+              const peakY = Math.max(24, Math.min(item.fromY, item.toY) - 145)
+              const midX = (item.fromX + item.toX) / 2
+              return (
+                <motion.div
+                  key={item.id}
+                  initial={{
+                    x: item.fromX - 26,
+                    y: item.fromY - 26,
+                    scale: 0.9,
+                    rotate: 0,
+                    opacity: 1,
+                  }}
+                  animate={{
+                    x: [item.fromX - 26, midX - 20, item.toX - 14],
+                    y: [item.fromY - 26, peakY, item.toY - 14],
+                    scale: [0.95, 1.3, 0.25],
+                    rotate: [0, 16, -12],
+                    opacity: [1, 1, 0.15],
+                  }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                  className="fixed top-0 left-0 w-13 h-13 rounded-full overflow-hidden border-2 border-[#F2B705] shadow-[0_14px_34px_rgba(242,183,5,0.55)]"
+                >
+                  <img src={item.image} alt="" className="w-full h-full object-cover" />
+                </motion.div>
+              )
+            })}
           </AnimatePresence>
         </div>
 
         {/* PROPER STICKY HEADER */}
-        <header className="fixed top-0 inset-x-0 z-50 bg-[#06150D]/78 backdrop-blur-xl border-b border-white/12">
+        <header className="fixed top-0 inset-x-0 z-50 bg-[#06150D]/72 backdrop-blur-xl border-b border-white/12">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <button
               type="button"
@@ -255,7 +326,7 @@ export default function App() {
                   className={`py-1 transition-colors cursor-pointer ${
                     page === item.key
                       ? 'text-[#F2B705] border-b-2 border-[#F2B705]'
-                      : 'text-white/80 hover:text-white'
+                      : 'text-white/85 hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -264,27 +335,44 @@ export default function App() {
             </nav>
 
             <div className="flex items-center gap-2 shrink-0">
-              {/* Header Basket Button (Target for Fly-Into-Basket) */}
-              <motion.button
-                ref={basketBtnRef}
-                type="button"
-                animate={basketPulse ? { scale: [1, 1.16, 0.96, 1] } : { scale: 1 }}
-                transition={{ duration: 0.34 }}
-                onClick={() => {
-                  setBRef(null)
-                  setBasketOpen(true)
-                }}
-                aria-label="Open Basket"
-                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full bg-[#F2B705] hover:bg-[#dfa704] text-[#0E2A1D] text-xs font-extrabold cursor-pointer transition-colors"
-              >
-                <ShoppingBasket className="w-3.5 h-3.5" />
-                <span>{pickedCount}</span>
-                {pickedTotal > 0 && (
-                  <span className="hidden sm:inline">· ₹{pickedTotal.toLocaleString('en-IN')}</span>
-                )}
-              </motion.button>
+              {/* Header Bucket Button (Bounces & Shakes When Product Drops In!) */}
+              <div className="relative">
+                <motion.button
+                  ref={basketBtnRef}
+                  type="button"
+                  animate={
+                    basketBounce
+                      ? { scale: [1, 1.24, 0.92, 1.06, 1], rotate: [0, -10, 10, -4, 0] }
+                      : { scale: 1, rotate: 0 }
+                  }
+                  transition={{ duration: 0.42 }}
+                  onClick={() => {
+                    setBRef(null)
+                    setBasketOpen(true)
+                  }}
+                  aria-label="Open Orchard Bucket"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-[#F2B705] hover:bg-[#dfa704] text-[#0E2A1D] text-xs font-extrabold cursor-pointer shadow-lg transition-colors"
+                >
+                  <ShoppingBasket className="w-4 h-4" />
+                  <span>{pickedCount}</span>
+                  {pickedTotal > 0 && (
+                    <span className="hidden sm:inline">· ₹{pickedTotal.toLocaleString('en-IN')}</span>
+                  )}
+                </motion.button>
+                <AnimatePresence>
+                  {lastAddedPop && (
+                    <motion.span
+                      initial={{ opacity: 0, y: 6, scale: 0.7 }}
+                      animate={{ opacity: 1, y: -22, scale: 1 }}
+                      exit={{ opacity: 0, y: -32 }}
+                      className="pointer-events-none absolute -top-1 right-2 px-2 py-0.5 rounded-full bg-[#A3D65C] text-[#0E2A1D] text-[10px] font-extrabold shadow"
+                    >
+                      {lastAddedPop}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </div>
 
-              {/* Garden Sound Toggle */}
               <button
                 type="button"
                 onClick={natureAudio.toggle}
@@ -302,7 +390,6 @@ export default function App() {
                 )}
               </button>
 
-              {/* Language Toggle */}
               <button
                 type="button"
                 onClick={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
@@ -311,7 +398,6 @@ export default function App() {
                 {lang === 'en' ? 'हिन्दी' : 'EN'}
               </button>
 
-              {/* Mobile Menu Button */}
               <button
                 type="button"
                 onClick={() => setMobileMenu((v) => !v)}
@@ -323,7 +409,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* Mobile Drawer */}
           {mobileMenu && (
             <div className="lg:hidden bg-[#06150D]/95 backdrop-blur-2xl border-t border-white/12 px-5 py-4 flex flex-col gap-2">
               {navLinks.map((item) => (
@@ -360,84 +445,49 @@ export default function App() {
           {page === 'contact' && <ContactView lang={lang} />}
         </main>
 
-        {/* PROPER STRUCTURED FOOTER (With Smart Farmers Circular Emblem Placed Here!) */}
-        <footer className="relative z-10 border-t border-white/12 bg-[#06150D]/92 backdrop-blur-xl px-4 sm:px-6 pt-12 pb-20 text-white/80">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-white/10">
-            {/* Column 1: Client's Smart Farmers Circular Emblem + Brand */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <SmartFarmersEmblem size="md" />
-                <div>
-                  <NutrifieldLogo />
-                  <p className="text-[11px] text-[#A3D65C] font-semibold mt-1">
-                    Agro Science Pvt. Ltd.
-                  </p>
-                </div>
-              </div>
-              <p className="text-xs text-white/65 leading-relaxed">
-                Better crops, backed by science. Certified HDP nurseries, Lab-to-Soil diagnostics, and orchard blueberry essence.
-              </p>
-            </div>
-
-            {/* Column 2: Quick Links */}
-            <div className="space-y-2.5 text-xs">
-              <p className="font-bold uppercase tracking-[0.16em] text-white">Quick Links</p>
-              <ul className="space-y-1.5 text-white/70">
-                {navLinks.map((item) => (
-                  <li key={item.key}>
-                    <button
-                      type="button"
-                      onClick={() => navigate(item.key)}
-                      className="hover:text-[#F2B705] transition-colors cursor-pointer"
-                    >
-                      {item.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Column 3: Offices & Support */}
-            <div className="space-y-2.5 text-xs">
-              <p className="font-bold uppercase tracking-[0.16em] text-white">Contact</p>
-              <div className="space-y-1.5 text-white/70">
-                <p>Shimla, Himachal Pradesh</p>
-                <p>Sonipat, Haryana, India</p>
-                <p>+91 98000 00000</p>
-                <p>care@nutrifieldagro.in</p>
-                <p className="text-white/50">Mon – Sat · 9 AM – 6 PM</p>
+        {/* COMPACT, SLEEK FOOTER (Smart Farmers Emblem + Clean Inline Links) */}
+        <footer className="relative z-10 border-t border-white/14 bg-[#06150D]/88 backdrop-blur-xl px-4 sm:px-6 py-5 pb-16 sm:pb-6 text-white/80">
+          <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 text-xs">
+            <div className="flex items-center gap-3">
+              <SmartFarmersEmblem size="sm" />
+              <div className="leading-tight">
+                <p className="font-bold text-white">Nutrifield Agro Science Pvt. Ltd.</p>
+                <p className="text-[11px] text-white/60">Shimla, HP · Sonipat, Haryana</p>
               </div>
             </div>
 
-            {/* Column 4: Privacy, Compliance & Attribution */}
-            <div className="space-y-2.5 text-xs">
-              <p className="font-bold uppercase tracking-[0.16em] text-white">Trust &amp; Legal</p>
-              <div className="space-y-1.5 text-white/70">
-                <p className="inline-flex items-center gap-1.5 text-[#A3D65C]">
-                  <ShieldCheck className="w-3.5 h-3.5" /> DPDP Act 2023 Protected
-                </p>
-                <p className="inline-flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5" /> Weather data by Open-Meteo
-                </p>
-                <p>Privacy Policy · Terms · Grievance Officer</p>
+            <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/75">
+              {navLinks.map((item) => (
                 <button
+                  key={item.key}
                   type="button"
-                  onClick={() => navigate('admin')}
-                  className="underline hover:text-[#F2B705] cursor-pointer block pt-1"
+                  onClick={() => navigate(item.key)}
+                  className="hover:text-[#F2B705] transition-colors cursor-pointer"
                 >
-                  Admin Console
+                  {item.label}
                 </button>
-              </div>
+              ))}
             </div>
-          </div>
 
-          <div className="max-w-6xl mx-auto pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/50">
-            <p>© {new Date().getFullYear()} Nutrifield Agro Science Private Limited. All rights reserved.</p>
-            <p>Smart Farmers · Shimla &amp; Sonipat</p>
+            <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-white/65">
+              <span className="inline-flex items-center gap-1 text-[#A3D65C]">
+                <ShieldCheck className="w-3.5 h-3.5" /> DPDP 2023
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Lock className="w-3.5 h-3.5" /> Open-Meteo
+              </span>
+              <button
+                type="button"
+                onClick={() => navigate('admin')}
+                className="underline hover:text-[#F2B705] cursor-pointer"
+              >
+                Super Admin
+              </button>
+            </div>
           </div>
         </footer>
 
-        {/* Unified Basket Modal */}
+        {/* Unified Bucket Checkout Modal */}
         <AnimatePresence>
           {basketOpen && (
             <motion.div
@@ -455,11 +505,11 @@ export default function App() {
                 className="w-full max-w-md rounded-2xl bg-[#081C11] border border-white/20 p-6 text-white space-y-4 shadow-2xl"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="font-heading text-xl font-semibold">Orchard Basket</h3>
+                  <h3 className="font-heading text-xl font-semibold">Orchard Bucket</h3>
                   <button
                     type="button"
                     onClick={() => setBasketOpen(false)}
-                    aria-label="Close basket"
+                    aria-label="Close bucket"
                     className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center cursor-pointer"
                   >
                     <X className="w-4 h-4" />
@@ -468,9 +518,9 @@ export default function App() {
                 {bRef ? (
                   <div className="p-5 rounded-xl bg-[#14532D] text-center space-y-1.5">
                     <CheckCircle2 className="w-7 h-7 text-[#A3D65C] mx-auto" />
-                    <p className="font-heading text-lg">Order Request Confirmed</p>
+                    <p className="font-heading text-lg">Order Placed</p>
                     <p className="text-xs">
-                      Ref: <strong className="text-[#F2B705]">{bRef}</strong>
+                      Order Ref: <strong className="text-[#F2B705]">{bRef}</strong>
                     </p>
                   </div>
                 ) : (
@@ -478,7 +528,7 @@ export default function App() {
                     <div className="p-3 rounded-xl bg-white/8 text-xs space-y-1.5 max-h-36 overflow-y-auto">
                       {pickedCount === 0 ? (
                         <p className="text-white/70">
-                          Add products, blueberry packs, or nursery saplings to your basket.
+                          Add blueberry packs, nutrition, or nursery saplings to your bucket.
                         </p>
                       ) : (
                         <>
@@ -538,7 +588,7 @@ export default function App() {
                       disabled={bBusy}
                       className="w-full min-h-[42px] rounded-full bg-[#F2B705] text-[#0E2A1D] font-extrabold text-xs uppercase tracking-[0.14em] cursor-pointer"
                     >
-                      {bBusy ? 'Submitting...' : 'Confirm Order Request'}
+                      {bBusy ? 'Submitting...' : 'Confirm Order'}
                     </button>
                   </form>
                 )}
