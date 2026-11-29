@@ -445,8 +445,8 @@ export default function App() {
           {page === 'contact' && <ContactView lang={lang} />}
         </main>
 
-        {/* COMPACT, SLEEK FOOTER (Smart Farmers Emblem + Clean Inline Links) */}
-        <footer className="relative z-10 border-t border-white/14 bg-[#06150D]/88 backdrop-blur-xl px-4 sm:px-6 py-5 pb-16 sm:pb-6 text-white/80">
+        {/* COMPACT, SLEEK FOOTER (Smart Farmers Emblem + Clean Inline Links, Clear Above Floating Pills) */}
+        <footer className="relative z-10 border-t border-white/14 bg-[#06150D]/88 backdrop-blur-xl px-4 sm:px-6 pt-5 pb-20 text-white/80">
           <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 text-xs">
             <div className="flex items-center gap-3">
               <SmartFarmersEmblem size="sm" />
