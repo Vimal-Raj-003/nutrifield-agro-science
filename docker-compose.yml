@@ -1,0 +1,19 @@
+services:
+  nutrifield-agro-science:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nutrifield-agro-science
+    restart: unless-stopped
+    ports:
+      - "${PORT:-5195}:5195"
+    environment:
+      - NODE_ENV=production
+      - PORT=5195
+      - HOST=0.0.0.0
+      - ADMIN_PIN=${ADMIN_PIN:-2026}
+    volumes:
+      - nutrifield_data:/app/server/data
+
+volumes:
+  nutrifield_data:

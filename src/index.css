@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --leaf-green: #14532d;
+    --mid-green: #1e7a43;
+    --lime: #a3d65c;
+    --sun-yellow: #f2b705;
+    --off-white: #fbfcf8;
+    --pale-green: #eef5ea;
+    --forest-footer: #0e2a1d;
+    --weather-blue: #2f7be8;
+    --error-red: #c0453a;
+    --warn-amber: #c9922e;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: "DM Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+    background-color: #fbfcf8;
+    color: #0e2a1d;
+  }
+
+  html[data-lang="hi"] {
+    font-family: "Noto Sans Devanagari", "DM Sans", system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-heading {
+    font-family: "Fraunces", "Noto Sans Devanagari", Georgia, serif;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    background-color: #fbfcf8;
+    color: #0e2a1d;
+  }
+
+  /* High-contrast accessible focus ring for keyboard & low-vision users */
+  :focus-visible {
+    outline: 3px solid #2f7be8;
+    outline-offset: 2px;
+  }
+}
+
+@keyframes gentleGrow {
+  0% {
+    transform: translateY(10px) scale(0.98);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-gentle-grow {
+  animation: gentleGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gentle-grow {
+    animation: none !important;
+  }
+}
