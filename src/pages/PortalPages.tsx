@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -13,6 +13,8 @@ import {
   Phone,
   Plus,
   ShieldCheck,
+  Volume2,
+  VolumeX,
 } from 'lucide-react'
 import { COPY, FAQS, FARMER_STORIES, NURSERY_PLANTS, PRODUCTS, type Lang } from '../data/content'
 import { apiJson } from '../lib/api'
@@ -132,6 +134,17 @@ const revealProps = {
 
 /* ========================= 1. HOME PAGE ========================= */
 export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
+  const heroVideoRef = useRef<HTMLVideoElement>(null)
+  const [muted, setMuted] = useState(true)
+
+  const toggleHeroSound = () => {
+    const v = heroVideoRef.current
+    if (!v) return
+    v.muted = !v.muted
+    setMuted(v.muted)
+    if (!v.muted) v.play().catch(() => {})
+  }
+
   const portalCards = [
     {
       page: 'soil-test' as PageKey,
@@ -192,46 +205,62 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
 
   return (
     <div className="w-full">
-      {/* SINGLE SUPER-NATURAL HERO — Slightly Shorter, Zero Cut Image, Zero Clashing Layers */}
-      <section className="relative min-h-[76svh] w-full flex flex-col justify-center pt-24 pb-10 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto w-full">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-2xl space-y-5"
+      {/* 100% UNCROPPED CINEMA VIDEO HERO — Old Background Removed, Full Video Always Visible Even When Zooming */}
+      <section className="relative min-h-[100svh] w-full flex flex-col items-center justify-between pt-16 pb-6 px-4 sm:px-6 overflow-hidden bg-[#040C07]">
+        {/* Soft Synchronized Ambient Video Glow Filling Left/Right Edges Seamlessly (Zero Black Bars, Zero Old Photo) */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <video
+            src="/videos/hero-main.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-cover scale-125 blur-3xl opacity-55 brightness-50"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#040C07]/50 via-transparent to-[#040C07]/90" />
+        </div>
+
+        {/* Crisp 100% Uncropped Full Video (478x850 Fully Visible Top-to-Bottom, Zero Cut Letters) */}
+        <div className="relative z-10 flex-1 w-full flex items-center justify-center py-3">
+          <div className="relative h-[calc(100svh-152px)] min-h-[420px] max-h-[820px] aspect-[478/850] max-w-full rounded-[22px] overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.75)] ring-1 ring-white/15 bg-black">
+            <video
+              ref={heroVideoRef}
+              src="/videos/hero-main.mp4"
+              autoPlay
+              loop
+              muted={muted}
+              playsInline
+              className="w-full h-full object-contain"
+            />
+          </div>
+        </div>
+
+        {/* Clean Non-Overlapping Action Bar Below Video */}
+        <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button
+            type="button"
+            onClick={() => navigate('products')}
+            className="inline-flex items-center gap-2 min-h-[42px] px-5 rounded-full bg-[#F2B705] hover:bg-[#dfa704] text-[#0E2A1D] font-extrabold text-xs uppercase tracking-[0.14em] shadow-lg cursor-pointer transition-transform hover:-translate-y-0.5"
           >
-            <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#A3D65C] drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-              {lang === 'hi'
-                ? 'न्यूट्रीफील्ड एग्रो साइंस · शिमला एवं सोनीपत'
-                : 'NUTRIFIELD AGRO SCIENCE · SHIMLA & SONIPAT'}
-            </p>
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.06] text-white drop-shadow-[0_6px_26px_rgba(0,0,0,0.75)]">
-              {lang === 'hi' ? 'विज्ञान से बेहतर फसलें।' : 'Better crops, backed by science.'}
-            </h1>
-            <p className="text-sm sm:text-base text-white/92 max-w-xl leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
-              {lang === 'hi'
-                ? 'वायरस-मुक्त हाई-डेंसिटी सेब व ब्लूबेरी नर्सरी, शुद्ध ब्लूबेरी एसेंस और लैब-टू-सॉइल जांच।'
-                : 'Certified virus-free High-Density Apple & Blueberry nursery, pure orchard blueberry essence, and Lab-to-Soil diagnostics.'}
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => navigate('products')}
-                className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-full bg-[#F2B705] hover:bg-[#dfa704] text-[#0E2A1D] font-extrabold text-xs uppercase tracking-[0.14em] shadow-xl cursor-pointer transition-transform hover:-translate-y-0.5"
-              >
-                <span>{lang === 'hi' ? 'उत्पाद देखें' : 'See Products'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('soil-test')}
-                className="inline-flex items-center justify-center min-h-[46px] px-6 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-md border border-white/30 text-white font-bold text-xs uppercase tracking-[0.14em] cursor-pointer transition-colors"
-              >
-                {lang === 'hi' ? 'मिट्टी जांच बुक करें' : 'Book Soil Test'}
-              </button>
-            </div>
-          </motion.div>
+            <span>{lang === 'hi' ? 'उत्पाद देखें' : 'See Products'}</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('soil-test')}
+            className="inline-flex items-center justify-center min-h-[42px] px-5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 text-white font-bold text-xs uppercase tracking-[0.14em] cursor-pointer transition-colors"
+          >
+            {lang === 'hi' ? 'मिट्टी जांच बुक करें' : 'Book Soil Test'}
+          </button>
+          <button
+            type="button"
+            onClick={toggleHeroSound}
+            aria-label={muted ? 'Unmute hero video' : 'Mute hero video'}
+            className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 text-xs font-bold text-white cursor-pointer transition-colors"
+          >
+            {muted ? <VolumeX className="w-4 h-4 text-[#F2B705]" /> : <Volume2 className="w-4 h-4 text-[#A3D65C]" />}
+            <span>{muted ? 'Video Sound' : 'Sound On'}</span>
+          </button>
         </div>
       </section>
 

@@ -39,9 +39,9 @@ interface FlyingItem {
   qty: number
 }
 
-// Home stays on ONE crisp, super-natural orchard image (zero clashing swaps); subpages scroll through their process!
+// Home uses the uploaded Hero Video cleanly (zero old background photo behind it); subpages scroll through their process!
 const PAGE_SCROLL_SEQUENCES: Record<PageKey, string[]> = {
-  home: ['/images/photos/hero-apple-orchard.jpg'],
+  home: [''],
   products: [
     '/images/photos/blueberry-orchard.jpg',
     '/images/photos/blueberry-essence-extract.jpg',

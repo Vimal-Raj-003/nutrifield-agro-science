@@ -168,22 +168,24 @@ export function LivingGardenBackdrop({ activeScene }: { activeScene: string }) {
       className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none bg-[#07160E]"
       aria-hidden="true"
     >
-      {/* Single Seamless Unbroken Crossfading Garden & Nursery Backdrop — Calm Natural Transitions */}
-      <AnimatePresence mode="sync">
-        <motion.img
-          key={activeScene}
-          src={activeScene}
-          alt=""
-          initial={{ opacity: 0, scale: 1.02 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{
-            opacity: { duration: 1.25, ease: [0.22, 1, 0.36, 1] },
-            scale: { duration: 5.5, ease: 'easeOut' },
-          }}
-          className="absolute inset-0 w-full h-full object-cover object-center will-change-[opacity,transform]"
-        />
-      </AnimatePresence>
+      {/* Single Seamless Unbroken Crossfading Garden & Nursery Backdrop — Hidden cleanly when activeScene is empty */}
+      {activeScene && (
+        <AnimatePresence mode="sync">
+          <motion.img
+            key={activeScene}
+            src={activeScene}
+            alt=""
+            initial={{ opacity: 0, scale: 1.02 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{
+              opacity: { duration: 1.25, ease: [0.22, 1, 0.36, 1] },
+              scale: { duration: 5.5, ease: 'easeOut' },
+            }}
+            className="absolute inset-0 w-full h-full object-cover object-center will-change-[opacity,transform]"
+          />
+        </AnimatePresence>
+      )}
 
       {/* Soft Natural Botanical Contrast Wash — Preserves Crisp Daylight Clarity */}
       <div
