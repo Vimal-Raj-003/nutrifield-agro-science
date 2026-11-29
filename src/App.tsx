@@ -71,17 +71,14 @@ export default function App() {
               <a href="#hero" className="hover:text-[#F2B705] transition-colors">
                 {lang === 'hi' ? 'होम' : 'Home'}
               </a>
+              <a href="#blueberry" className="hover:text-[#F2B705] transition-colors">
+                {lang === 'hi' ? 'ब्लूबेरी एसेंस' : 'Blueberries'}
+              </a>
               <a href="#nursery" className="hover:text-[#F2B705] transition-colors">
                 {lang === 'hi' ? 'नर्सरी' : 'Nursery'}
               </a>
-              <a href="#products" className="hover:text-[#F2B705] transition-colors">
-                {lang === 'hi' ? 'उत्पाद' : 'Products'}
-              </a>
               <a href="#soil-test" className="hover:text-[#F2B705] transition-colors">
-                {lang === 'hi' ? 'मिट्टी जांच' : 'Soil Lab'}
-              </a>
-              <a href="#contact" className="hover:text-[#F2B705] transition-colors">
-                {lang === 'hi' ? 'संपर्क' : 'Contact'}
+                {lang === 'hi' ? 'मिट्टी लैब' : 'Soil Lab'}
               </a>
               <button
                 type="button"
