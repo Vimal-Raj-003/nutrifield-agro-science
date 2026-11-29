@@ -1,6 +1,6 @@
 // Displays the client's EXACT uploaded Nutrifield logo (Blue "Nutri" + Green "field" + 2 leaves)
 // Uses mix-blend-screen so the black JPG background disappears cleanly on dark translucent surfaces!
-export function NutrifieldLogo() {
+export function NutrifieldLogo(_props: { dark?: boolean; compact?: boolean } = {}) {
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
       <img
