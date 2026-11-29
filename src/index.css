@@ -23,8 +23,17 @@
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
     font-family: "DM Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
-    background-color: #fbfcf8;
-    color: #0e2a1d;
+    background-color: #07160e;
+    color: #fbfcf8;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
   }
 
   html[data-lang="hi"] {
@@ -41,8 +50,10 @@
   body {
     margin: 0;
     overflow-x: hidden;
-    background-color: #fbfcf8;
-    color: #0e2a1d;
+    background-color: #07160e;
+    color: #fbfcf8;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   /* High-contrast accessible focus ring for keyboard & low-vision users */

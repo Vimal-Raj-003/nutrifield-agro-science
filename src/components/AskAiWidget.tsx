@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AlertTriangle, Bot, CloudSun, Droplets, Send, X } from 'lucide-react'
+import { AlertTriangle, CloudSun, Droplets, Leaf, Send, X } from 'lucide-react'
 import type { Lang } from '../data/content'
 import { apiJson } from '../lib/api'
 
@@ -79,19 +79,19 @@ export function AskAiWidget({ lang }: { lang: Lang }) {
             <div className="px-4 py-3 border-b border-white/12 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-7 h-7 rounded-full bg-[#1E7A43] flex items-center justify-center">
-                  <Bot className="w-4 h-4 text-[#F2B705]" />
+                  <Leaf className="w-4 h-4 text-[#A3D65C]" />
                 </span>
                 <div>
                   <p className="text-xs font-bold tracking-wide text-white">
-                    {lang === 'hi' ? 'एआई कृषि सहायक' : 'Nutrifield Ask AI'}
+                    {lang === 'hi' ? 'न्यूट्रीफील्ड सलाह' : 'Nutrifield Grower Desk'}
                   </p>
-                  <p className="text-[10px] text-[#A3D65C]">Live Weather · Indicative Advice</p>
+                  <p className="text-[10px] text-[#A3D65C]">Live Weather · Orchard Guidance</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close Ask AI"
+                aria-label="Close grower desk"
                 className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -188,16 +188,15 @@ export function AskAiWidget({ lang }: { lang: Lang }) {
         )}
       </AnimatePresence>
 
-      {/* Neat Compact Bottom-Left Floating Button */}
+      {/* Neat Compact Bottom-Left Floating Botanical Leaf Button */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Open Ask AI assistant"
-        className="inline-flex items-center gap-2 min-h-[46px] px-4 rounded-full bg-[#0B2216]/90 hover:bg-[#14532D] backdrop-blur-xl border border-[#A3D65C]/45 text-white text-xs font-bold shadow-[0_12px_36px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
+        aria-label="Ask Nutrifield"
+        className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-[#0B2216]/90 hover:bg-[#14532D] backdrop-blur-xl border border-[#A3D65C]/45 text-white text-xs font-bold shadow-[0_12px_36px_rgba(0,0,0,0.45)] transition-all cursor-pointer"
       >
-        <span className="w-2 h-2 rounded-full bg-[#A3D65C] animate-pulse" />
-        <Bot className="w-4 h-4 text-[#F2B705]" />
-        <span>{lang === 'hi' ? 'एआई सलाह' : 'Ask AI'}</span>
+        <Leaf className="w-4 h-4 text-[#A3D65C]" />
+        <span>{lang === 'hi' ? 'पूछें' : 'Ask'}</span>
       </button>
     </div>
   )

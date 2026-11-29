@@ -168,29 +168,29 @@ export function LivingGardenBackdrop({ activeScene }: { activeScene: string }) {
       className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none bg-[#07160E]"
       aria-hidden="true"
     >
-      {/* Single Seamless Unbroken Crossfading Garden & Nursery Backdrop — ZERO Section Split Lines */}
+      {/* Single Seamless Unbroken Crossfading Garden & Nursery Backdrop — Calm Natural Transitions */}
       <AnimatePresence mode="sync">
         <motion.img
           key={activeScene}
           src={activeScene}
           alt=""
-          initial={{ opacity: 0, scale: 1.04 }}
+          initial={{ opacity: 0, scale: 1.02 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
           transition={{
-            opacity: { duration: 1.0, ease: [0.22, 1, 0.36, 1] },
-            scale: { duration: 4.5, ease: 'easeOut' },
+            opacity: { duration: 1.25, ease: [0.22, 1, 0.36, 1] },
+            scale: { duration: 5.5, ease: 'easeOut' },
           }}
           className="absolute inset-0 w-full h-full object-cover object-center will-change-[opacity,transform]"
         />
       </AnimatePresence>
 
-      {/* Deep Cinematic Botanical Contrast Wash — Keeps Photography Lush & Text Razor-Crisp */}
+      {/* Soft Natural Botanical Contrast Wash — Preserves Crisp Daylight Clarity */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, rgba(6,18,11,0.58) 0%, rgba(6,18,11,0.42) 45%, rgba(6,18,11,0.72) 100%)',
+            'linear-gradient(180deg, rgba(6,18,11,0.42) 0%, rgba(6,18,11,0.24) 45%, rgba(6,18,11,0.68) 100%)',
         }}
       />
 

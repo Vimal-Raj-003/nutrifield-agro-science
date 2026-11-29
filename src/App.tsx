@@ -67,18 +67,15 @@ export default function App() {
               <NutrifieldLogo />
             </a>
 
-            <nav className="hidden lg:flex items-center gap-6 text-xs font-bold uppercase tracking-[0.16em] text-white/85">
+            <nav className="hidden md:flex items-center gap-7 text-xs font-bold uppercase tracking-[0.16em] text-white/85">
               <a href="#hero" className="hover:text-[#F2B705] transition-colors">
                 {lang === 'hi' ? 'होम' : 'Home'}
               </a>
-              <a href="#blueberry" className="hover:text-[#F2B705] transition-colors">
-                {lang === 'hi' ? 'ब्लूबेरी एसेंस' : 'Blueberries'}
+              <a href="#about" className="hover:text-[#F2B705] transition-colors">
+                {lang === 'hi' ? 'हमारे बारे में' : 'About'}
               </a>
-              <a href="#nursery" className="hover:text-[#F2B705] transition-colors">
-                {lang === 'hi' ? 'नर्सरी' : 'Nursery'}
-              </a>
-              <a href="#soil-test" className="hover:text-[#F2B705] transition-colors">
-                {lang === 'hi' ? 'मिट्टी लैब' : 'Soil Lab'}
+              <a href="#contact" className="hover:text-[#F2B705] transition-colors">
+                {lang === 'hi' ? 'संपर्क करें' : 'Contact Us'}
               </a>
               <button
                 type="button"
