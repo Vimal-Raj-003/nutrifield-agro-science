@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -13,8 +13,6 @@ import {
   Phone,
   Plus,
   ShieldCheck,
-  Volume2,
-  VolumeX,
 } from 'lucide-react'
 import { COPY, FAQS, FARMER_STORIES, NURSERY_PLANTS, PRODUCTS, type Lang } from '../data/content'
 import { apiJson } from '../lib/api'
@@ -134,17 +132,6 @@ const revealProps = {
 
 /* ========================= 1. HOME PAGE ========================= */
 export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
-  const heroVideoRef = useRef<HTMLVideoElement>(null)
-  const [muted, setMuted] = useState(true)
-
-  const toggleHeroSound = () => {
-    const v = heroVideoRef.current
-    if (!v) return
-    v.muted = !v.muted
-    setMuted(v.muted)
-    if (!v.muted) v.play().catch(() => {})
-  }
-
   const portalCards = [
     {
       page: 'soil-test' as PageKey,
@@ -205,50 +192,24 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
 
   return (
     <div className="w-full">
-      {/* FULL-BLEED UPLOADED HERO VIDEO — Clean Edge-to-Edge With Smooth Bottom Fade */}
-      <section className="relative min-h-[100svh] w-full flex flex-col justify-end overflow-hidden pt-20 pb-14 px-4 sm:px-6">
-        <div
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-          style={{
-            maskImage: 'linear-gradient(to bottom, black 82%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, black 82%, transparent 100%)',
-          }}
-          aria-hidden="true"
-        >
-          <video
-            ref={heroVideoRef}
-            src="/videos/hero-main.mp4"
-            autoPlay
-            loop
-            muted={muted}
-            playsInline
-            className="w-full h-full object-cover object-center"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(6,18,11,0.48) 0%, rgba(6,18,11,0.18) 42%, rgba(6,18,11,0.72) 100%)',
-            }}
-          />
-        </div>
-
-        <div className="relative z-10 max-w-6xl mx-auto w-full flex flex-col md:flex-row md:items-end justify-between gap-6">
+      {/* SINGLE SUPER-NATURAL HERO — Slightly Shorter, Zero Cut Image, Zero Clashing Layers */}
+      <section className="relative min-h-[76svh] w-full flex flex-col justify-center pt-24 pb-10 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto w-full">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-2xl space-y-4"
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-2xl space-y-5"
           >
-            <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#A3D65C] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#A3D65C] drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
               {lang === 'hi'
                 ? 'न्यूट्रीफील्ड एग्रो साइंस · शिमला एवं सोनीपत'
                 : 'NUTRIFIELD AGRO SCIENCE · SHIMLA & SONIPAT'}
             </p>
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.05] text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.8)]">
+            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.06] text-white drop-shadow-[0_6px_26px_rgba(0,0,0,0.75)]">
               {lang === 'hi' ? 'विज्ञान से बेहतर फसलें।' : 'Better crops, backed by science.'}
             </h1>
-            <p className="text-sm sm:text-base text-white/90 max-w-xl leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+            <p className="text-sm sm:text-base text-white/92 max-w-xl leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
               {lang === 'hi'
                 ? 'वायरस-मुक्त हाई-डेंसिटी सेब व ब्लूबेरी नर्सरी, शुद्ध ब्लूबेरी एसेंस और लैब-टू-सॉइल जांच।'
                 : 'Certified virus-free High-Density Apple & Blueberry nursery, pure orchard blueberry essence, and Lab-to-Soil diagnostics.'}
@@ -271,16 +232,6 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
               </button>
             </div>
           </motion.div>
-
-          <button
-            type="button"
-            onClick={toggleHeroSound}
-            aria-label={muted ? 'Unmute hero video' : 'Mute hero video'}
-            className="self-start md:self-end inline-flex items-center gap-2 min-h-[38px] px-4 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md border border-white/25 text-xs font-bold text-white cursor-pointer"
-          >
-            {muted ? <VolumeX className="w-4 h-4 text-[#F2B705]" /> : <Volume2 className="w-4 h-4 text-[#A3D65C]" />}
-            <span>{muted ? 'Video Sound' : 'Sound On'}</span>
-          </button>
         </div>
       </section>
 

@@ -39,14 +39,9 @@ interface FlyingItem {
   qty: number
 }
 
-// Scroll-driven visual sequences for every page (Berry -> Essence -> Sealed Pack, Polyhouse -> Care -> Orchard, etc.)
+// Home stays on ONE crisp, super-natural orchard image (zero clashing swaps); subpages scroll through their process!
 const PAGE_SCROLL_SEQUENCES: Record<PageKey, string[]> = {
-  home: [
-    '/images/photos/hero-apple-orchard.jpg',
-    '/images/photos/blueberry-orchard.jpg',
-    '/images/photos/hdp-nursery.jpg',
-    '/images/photos/soil-testing-lab.jpg',
-  ],
+  home: ['/images/photos/hero-apple-orchard.jpg'],
   products: [
     '/images/photos/blueberry-orchard.jpg',
     '/images/photos/blueberry-essence-extract.jpg',
