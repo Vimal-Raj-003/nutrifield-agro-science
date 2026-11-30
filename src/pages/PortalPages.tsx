@@ -124,9 +124,9 @@ function rateMetric(val: number, low: number, high: number) {
   return { label: 'Optimal', color: 'bg-[#1E7A43] text-white' }
 }
 
-// Clear, Background-Merging Botanical Glass Card with Tactile Hover Lift & Emerald Glow
+// Clear, High-Contrast Mobile + Background-Merging Desktop Botanical Glass Card
 const MERGE_CARD =
-  'rounded-2xl bg-[#05140B]/36 hover:bg-[#071D10]/52 backdrop-blur-sm border border-white/18 hover:border-[#A3D65C]/65 shadow-[0_10px_28px_rgba(0,0,0,0.28)] hover:shadow-[0_18px_42px_rgba(0,0,0,0.45)] transition-all duration-300'
+  'rounded-2xl bg-[#05140B]/68 sm:bg-[#05140B]/42 hover:bg-[#071D10]/75 sm:hover:bg-[#071D10]/55 backdrop-blur-md sm:backdrop-blur-sm border border-white/22 hover:border-[#A3D65C]/70 shadow-[0_12px_30px_rgba(0,0,0,0.38)] hover:shadow-[0_18px_42px_rgba(0,0,0,0.5)] transition-all duration-300'
 
 // Refined Botanical Emerald Primary CTA (Calm, Natural, Never Harsh Yellow)
 const PRIMARY_BTN =
@@ -280,9 +280,9 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
 
   return (
     <div className="w-full">
-      {/* 1. FULL-VIEW HERO VIDEO — Buttons Docked ON Video, Bottom Watermark (www.nutrifield.com) Cleanly Masked */}
+      {/* 1. FULL-VIEW HERO VIDEO — Uncropped Mobile 9:16 & Desktop 16:9, Clean Watermark Mask & Readable Actions */}
       <section className="relative z-20 w-full pt-16 bg-[#030A06]">
-        <div className="relative w-full aspect-[478/850] max-h-[calc(100svh-64px)] md:aspect-auto md:h-[calc(100svh-64px)] md:min-h-[540px] bg-[#030A06] overflow-hidden">
+        <div className="relative w-full h-[76svh] min-h-[480px] max-h-[660px] md:h-[calc(100svh-64px)] md:min-h-[540px] md:max-h-none bg-[#030A06] overflow-hidden">
           <video
             key={videoSrc}
             ref={heroVideoRef}
@@ -292,25 +292,25 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
             muted={muted}
             playsInline
             className={`w-full h-full ${
-              isMobileView ? 'object-contain object-top' : 'object-cover object-top'
+              isMobileView ? 'object-contain object-center' : 'object-cover object-top'
             }`}
           />
 
           {/* Smooth Dark Botanical Bottom Veil — Cleanly Hides www.nutrifield.com & Blends Seamlessly Downward */}
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-36 sm:h-40 z-10"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 sm:h-40 z-10"
             style={{
               background:
-                'linear-gradient(180deg, rgba(3,10,6,0) 0%, rgba(3,10,6,0.72) 48%, rgba(3,10,6,0.98) 84%, #030A06 100%)',
+                'linear-gradient(180deg, rgba(3,10,6,0) 0%, rgba(3,10,6,0.78) 50%, rgba(3,10,6,0.98) 85%, #030A06 100%)',
             }}
           />
 
-          {/* Hero CTA Buttons Docked Elegantly Right Over the Bottom Edge of the Video */}
-          <div className="absolute inset-x-0 bottom-5 sm:bottom-6 z-20 px-4 flex flex-wrap items-center justify-center gap-2.5">
+          {/* Hero CTA Buttons Docked Elegantly Over Bottom of Video (Clear of Corner Floating Pills) */}
+          <div className="absolute inset-x-0 bottom-3 sm:bottom-6 z-20 px-4 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
             <button
               type="button"
               onClick={() => navigate('products')}
-              className={`inline-flex items-center gap-1.5 min-h-[40px] px-5 rounded-full font-bold text-xs uppercase tracking-[0.14em] hover:-translate-y-0.5 ${PRIMARY_BTN}`}
+              className={`inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[40px] px-4 sm:px-5 rounded-full font-bold text-[11px] sm:text-xs uppercase tracking-[0.12em] hover:-translate-y-0.5 ${PRIMARY_BTN}`}
             >
               <span>{lang === 'hi' ? 'उत्पाद देखें' : 'See Products'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -318,22 +318,22 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
             <button
               type="button"
               onClick={() => navigate('soil-test')}
-              className="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full bg-[#07190F]/75 hover:bg-[#10301E] backdrop-blur-md border border-white/25 text-white font-bold text-xs uppercase tracking-[0.14em] cursor-pointer transition-colors"
+              className="inline-flex items-center justify-center min-h-[38px] sm:min-h-[40px] px-4 sm:px-5 rounded-full bg-[#07190F]/85 hover:bg-[#10301E] backdrop-blur-md border border-white/25 text-white font-bold text-[11px] sm:text-xs uppercase tracking-[0.12em] cursor-pointer transition-colors"
             >
-              {lang === 'hi' ? 'मिट्टी जांच' : 'Book Soil Test'}
+              {lang === 'hi' ? 'मिट्टी जांच' : 'Soil Lab'}
             </button>
             <button
               type="button"
               onClick={toggleHeroSound}
               aria-label={muted ? 'Unmute video sound' : 'Mute video sound'}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-[#07190F]/75 hover:bg-[#10301E] backdrop-blur-md border border-white/25 text-xs font-bold text-white cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[40px] px-3.5 sm:px-4 rounded-full bg-[#07190F]/85 hover:bg-[#10301E] backdrop-blur-md border border-white/25 text-[11px] sm:text-xs font-bold text-white cursor-pointer transition-colors"
             >
               {muted ? (
-                <VolumeX className="w-4 h-4 text-[#E5D3A1]" />
+                <VolumeX className="w-3.5 h-3.5 text-[#E5D3A1]" />
               ) : (
-                <Volume2 className="w-4 h-4 text-[#A3D65C]" />
+                <Volume2 className="w-3.5 h-3.5 text-[#A3D65C]" />
               )}
-              <span>{muted ? 'Sound Off' : 'Sound On'}</span>
+              <span>{muted ? 'Off' : 'Sound'}</span>
             </button>
           </div>
         </div>
@@ -473,11 +473,15 @@ export function ProductsView({ lang, basket, onPick }: SharedProps) {
 
       {showBlueberries && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {BLUEBERRY_PACKS.map((pack) => {
+          {BLUEBERRY_PACKS.map((pack, idx) => {
             const qty = basket[pack.id] || 0
             return (
               <motion.div
                 key={pack.id}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.45, delay: idx * 0.06 }}
                 whileHover={{ y: -6 }}
                 className={`group overflow-hidden flex flex-col ${MERGE_CARD}`}
               >
@@ -651,12 +655,16 @@ export function NurseryView({ lang, basket, onPick }: SharedProps) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {plants.map((plant) => {
+        {plants.map((plant, idx) => {
           const price = PLANT_PRICES[plant.id] || 240
           const qty = basket[plant.id] || 0
           return (
             <motion.div
               key={plant.id}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.45, delay: idx * 0.06 }}
               whileHover={{ y: -6 }}
               className={`group overflow-hidden flex flex-col ${MERGE_CARD}`}
             >

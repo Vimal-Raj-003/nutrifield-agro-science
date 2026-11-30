@@ -601,7 +601,7 @@ export default function App() {
           target="_blank"
           rel="noreferrer"
           aria-label="Chat on WhatsApp"
-          className="fixed right-4 bottom-4 z-50 inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-[#1E7A43] hover:bg-[#14532D] border border-white/25 text-white text-xs font-bold shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+          className="fixed right-3 sm:right-4 bottom-3 sm:bottom-4 z-50 inline-flex items-center gap-2 min-h-[38px] sm:min-h-[44px] px-3 sm:px-4 rounded-full bg-[#1E7A43] hover:bg-[#14532D] border border-white/25 text-white text-xs font-bold shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
         >
           <MessageCircle className="w-4 h-4" />
           <span className="hidden sm:inline">WhatsApp</span>

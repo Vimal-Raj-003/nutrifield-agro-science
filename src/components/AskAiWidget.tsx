@@ -193,9 +193,9 @@ export function AskAiWidget({ lang }: { lang: Lang }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Ask Nutrifield"
-        className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-[#0B2216]/90 hover:bg-[#14532D] backdrop-blur-xl border border-[#A3D65C]/45 text-white text-xs font-bold shadow-[0_12px_36px_rgba(0,0,0,0.45)] transition-all cursor-pointer"
+        className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[44px] px-3 sm:px-4 rounded-full bg-[#0B2216]/90 hover:bg-[#14532D] backdrop-blur-xl border border-[#A3D65C]/45 text-white text-[11px] sm:text-xs font-bold shadow-[0_10px_28px_rgba(0,0,0,0.45)] transition-all cursor-pointer"
       >
-        <Leaf className="w-4 h-4 text-[#A3D65C]" />
+        <Leaf className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A3D65C]" />
         <span>{lang === 'hi' ? 'पूछें' : 'Ask'}</span>
       </button>
     </div>

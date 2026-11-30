@@ -20,7 +20,7 @@ interface Props {
   onOpenAll: () => void
 }
 
-// 3D Fanned Coverflow Stage — Modeled Directly After the Signature NutriField Bio-Tonics Carousel
+// 3D Fanned Coverflow Stage — Optimized for Both Mobile (390px) & Desktop (1440px)
 export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Props) {
   const [activeIdx, setActiveIdx] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -52,31 +52,34 @@ export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Prop
   const qty = basket[active.id] || 0
 
   return (
-    <div className="space-y-6 select-none">
-      {/* Top Label Bar */}
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#E5D3A1]">
-            BLUEBERRY ESSENCE &amp; EUROPEAN IMPORTED HDP SAPLINGS
-          </p>
-        </div>
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-5 select-none"
+    >
+      {/* Top Label Bar — High-Contrast Readable on Mobile & Desktop */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] sm:tracking-[0.26em] text-[#E5D3A1] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+          BLUEBERRY ESSENCE &amp; EU HDP SAPLINGS
+        </p>
         <button
           type="button"
           onClick={onOpenAll}
-          className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E5D3A1] hover:text-white transition-colors cursor-pointer"
+          className="text-[11px] font-bold uppercase tracking-[0.16em] text-white bg-black/45 hover:bg-[#1E7A43] px-3 py-1 rounded-full border border-white/20 transition-colors cursor-pointer"
         >
-          View Catalog →
+          View All →
         </button>
       </div>
 
-      {/* 3D Fanned Coverflow Deck — Overflow-Hidden Prevents Any Mobile Horizontal Scroll Glitch */}
-      <div className="relative h-[340px] sm:h-[390px] w-full flex items-center justify-center overflow-hidden">
-        {/* Left / Right Subtle Navigation Arrows */}
+      {/* 3D Fanned Coverflow Deck — Zero Overflow, Crisp Arrows, Smooth GPU Spring */}
+      <div className="relative h-[300px] sm:h-[380px] w-full flex items-center justify-center overflow-hidden">
         <button
           type="button"
           onClick={() => stepBy(-1)}
           aria-label="Previous item"
-          className="absolute left-1 sm:left-4 z-30 w-10 h-10 rounded-full bg-black/45 hover:bg-[#1E7A43] border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
+          className="absolute left-1 sm:left-4 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-[#1E7A43] border border-white/25 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
@@ -85,22 +88,21 @@ export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Prop
           type="button"
           onClick={() => stepBy(1)}
           aria-label="Next item"
-          className="absolute right-1 sm:right-4 z-30 w-10 h-10 rounded-full bg-black/45 hover:bg-[#1E7A43] border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
+          className="absolute right-1 sm:right-4 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/65 hover:bg-[#1E7A43] border border-white/25 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
         >
           <ChevronRight className="w-5 h-5" />
         </button>
 
         {items.map((item, idx) => {
-          // Circular shortest offset (-2, -1, 0, +1, +2)
           let offset = idx - activeIdx
           if (offset > items.length / 2) offset -= items.length
           if (offset < -items.length / 2) offset += items.length
 
           const abs = Math.abs(offset)
           const isCenter = offset === 0
-          const translateX = offset * (isMobile ? 112 : 175)
-          const scale = isCenter ? 1 : abs === 1 ? 0.84 : 0.68
-          const opacity = isCenter ? 1 : abs === 1 ? 0.82 : 0.42
+          const translateX = offset * (isMobile ? 96 : 175)
+          const scale = isCenter ? 1 : abs === 1 ? 0.82 : 0.65
+          const opacity = isCenter ? 1 : abs === 1 ? 0.78 : isMobile ? 0 : 0.4
           const zIndex = 20 - abs * 5
 
           return (
@@ -110,34 +112,28 @@ export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Prop
                 x: translateX,
                 scale,
                 opacity,
-                rotateY: offset * -10,
+                rotateY: offset * (isMobile ? -6 : -10),
               }}
-              transition={{ type: 'spring', stiffness: 200, damping: 26 }}
+              transition={{ type: 'spring', stiffness: 200, damping: 25 }}
               style={{ zIndex, willChange: 'transform, opacity' }}
               onClick={() => {
                 if (!isCenter) setActiveIdx(idx)
               }}
-              className={`absolute w-[235px] sm:w-[275px] h-[310px] sm:h-[360px] rounded-[26px] overflow-hidden cursor-pointer transition-shadow duration-300 ${
+              className={`absolute w-[215px] sm:w-[275px] h-[280px] sm:h-[355px] rounded-[24px] overflow-hidden cursor-pointer ${
                 isCenter
-                  ? 'border border-[#E5D3A1]/75 shadow-[0_26px_70px_rgba(0,0,0,0.7)]'
-                  : 'border border-white/15 shadow-[0_14px_34px_rgba(0,0,0,0.45)]'
+                  ? 'border border-[#E5D3A1]/80 shadow-[0_20px_56px_rgba(0,0,0,0.75)]'
+                  : 'border border-white/15 shadow-[0_12px_28px_rgba(0,0,0,0.45)]'
               }`}
             >
-              <img
-                src={item.image}
-                alt={item.name}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/25" />
+              <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/30" />
 
-              {/* Subtle Origin Badge */}
-              <span className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/18 text-[10px] font-semibold tracking-wider text-[#E5D3A1]">
+              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-[10px] font-bold tracking-wider text-[#E5D3A1]">
                 {item.originTag}
               </span>
 
-              {/* Docked Center Action Pill — Matches Signature NutriField Demo Pill */}
               {isCenter && (
-                <div className="absolute inset-x-4 bottom-4 flex justify-center">
+                <div className="absolute inset-x-3 bottom-3.5 flex justify-center">
                   <button
                     type="button"
                     onMouseEnter={() => setPaused(true)}
@@ -146,7 +142,7 @@ export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Prop
                       e.stopPropagation()
                       onPick(item.id, item.step, item.image, e.currentTarget)
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#091810]/85 hover:bg-[#1E7A43] backdrop-blur-md border border-[#E5D3A1]/55 text-white text-[11px] font-bold uppercase tracking-[0.14em] shadow-xl transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#091810]/90 hover:bg-[#1E7A43] backdrop-blur-md border border-[#E5D3A1]/65 text-white text-[11px] font-bold uppercase tracking-[0.12em] shadow-xl transition-colors cursor-pointer"
                   >
                     <ShoppingBag className="w-3.5 h-3.5 text-[#E5D3A1]" />
                     <span>
@@ -154,7 +150,7 @@ export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Prop
                         ? `In Bucket (${qty}) · +${item.step}`
                         : item.step > 1
                           ? `Pick ${item.step} · ₹${item.price}`
-                          : `Add to Bucket · ₹${item.price}`}
+                          : `Add · ₹${item.price}`}
                     </span>
                   </button>
                 </div>
@@ -164,16 +160,15 @@ export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Prop
         })}
       </div>
 
-      {/* Centered Editorial Caption Below Active Card */}
-      <div className="text-center space-y-1.5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#E5D3A1]">
-          {active.category} · {active.meta} · ₹{active.price.toLocaleString('en-IN')}
+      {/* Razor-Sharp Readable Caption Pill for Mobile & Desktop */}
+      <div className="mx-auto max-w-md text-center rounded-2xl bg-[#05140B]/70 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none border border-white/15 sm:border-0 px-4 py-3 sm:p-0 space-y-1">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E5D3A1]">
+          {active.category} · ₹{active.price.toLocaleString('en-IN')}
         </p>
-        <h3 className="font-heading text-3xl sm:text-4xl font-semibold text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.65)]">
+        <h3 className="font-heading text-2xl sm:text-4xl font-semibold text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
           {active.name}
         </h3>
-        {/* Subtle Indicator Dots */}
-        <div className="flex items-center justify-center gap-2 pt-2">
+        <div className="flex items-center justify-center gap-2 pt-1.5">
           {items.map((item, idx) => (
             <button
               key={item.id}
@@ -181,12 +176,12 @@ export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Prop
               onClick={() => setActiveIdx(idx)}
               aria-label={`Show ${item.name}`}
               className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                idx === activeIdx ? 'w-7 bg-[#E5D3A1]' : 'w-2 bg-white/30 hover:bg-white/60'
+                idx === activeIdx ? 'w-7 bg-[#E5D3A1]' : 'w-2 bg-white/35 hover:bg-white/60'
               }`}
             />
           ))}
         </div>
       </div>
-    </div>
+    </motion.div>
   )
 }
