@@ -296,12 +296,12 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
             }`}
           />
 
-          {/* Smooth Dark Botanical Bottom Veil — Cleanly Hides www.nutrifield.com Watermark Inside Video */}
+          {/* Smooth Dark Botanical Bottom Veil — Cleanly Hides www.nutrifield.com & Blends Seamlessly Downward */}
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-32 z-10"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-36 sm:h-40 z-10"
             style={{
               background:
-                'linear-gradient(180deg, rgba(3,10,6,0) 0%, rgba(3,10,6,0.88) 52%, rgba(3,10,6,1) 100%)',
+                'linear-gradient(180deg, rgba(3,10,6,0) 0%, rgba(3,10,6,0.72) 48%, rgba(3,10,6,0.98) 84%, #030A06 100%)',
             }}
           />
 
@@ -339,19 +339,20 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
         </div>
       </section>
 
-      {/* 2. NATURAL ORCHARD BACKGROUND STRICTLY BELOW VIDEO + 3D COVERFLOW + MERGING GLASS CARDS */}
-      <section className="relative w-full overflow-hidden">
+      {/* 2. NATURAL ORCHARD BACKGROUND STRICTLY BELOW VIDEO — ZERO HORIZONTAL SEAM LINE */}
+      <section className="relative -mt-1 w-full overflow-hidden bg-[#030A06]">
         <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
           <img
             src="/images/photos/hero-apple-orchard.jpg"
             alt=""
             className="w-full h-full object-cover object-center"
           />
+          {/* Deep Feathered Top Dissolve — Melts Invisibly From #030A06 Into Lush Orchard With ZERO Line */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(3,10,6,0.92) 0%, rgba(5,17,10,0.44) 16%, rgba(5,17,10,0.48) 84%, rgba(4,12,7,0.88) 100%)',
+                'linear-gradient(180deg, #030A06 0%, #030A06 6%, rgba(3,10,6,0.92) 14%, rgba(5,17,10,0.46) 32%, rgba(5,17,10,0.48) 84%, rgba(4,12,7,0.92) 100%)',
             }}
           />
         </div>
