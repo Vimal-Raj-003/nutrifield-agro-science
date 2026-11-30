@@ -131,6 +131,20 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
   const heroVideoRef = useRef<HTMLVideoElement>(null)
   const userMutedRef = useRef(false)
   const [muted, setMuted] = useState(false)
+  const [isMobileView, setIsMobileView] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768,
+  )
+
+  // Dynamically match native 9:16 video on Mobile/iPhone and 16:9 HD video on Desktop/Tablet
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const onChange = () => setIsMobileView(mq.matches)
+    onChange()
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  const videoSrc = isMobileView ? '/videos/hero-mobile.mp4' : '/videos/hero-desktop.mp4'
 
   // Attempt automatic unmuted playback immediately; if browser blocks autoplay with audio,
   // auto-unmute on the very first user pointer/key interaction unless user explicitly muted.
@@ -140,9 +154,9 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
 
     const tryAutoSound = async () => {
       try {
-        v.muted = false
+        v.muted = userMutedRef.current
         await v.play()
-        setMuted(false)
+        setMuted(v.muted)
       } catch {
         v.muted = true
         setMuted(true)
@@ -165,7 +179,7 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
       window.removeEventListener('pointerdown', unlockOnGesture)
       window.removeEventListener('keydown', unlockOnGesture)
     }
-  }, [])
+  }, [videoSrc])
 
   const toggleHeroSound = () => {
     const v = heroVideoRef.current
@@ -237,24 +251,25 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
 
   return (
     <div className="w-full">
-      {/* 1. PURE HERO VIDEO STAGE — 100% Uncropped (All Top Words Visible!), Zero Background Photo Behind Video */}
+      {/* 1. TRUE FULL-VIEW EDGE-TO-EDGE HERO VIDEO — 16:9 HD on Desktop/Tablet, 9:16 Portrait on Mobile/iPhone */}
       <section className="relative z-20 w-full pt-16 bg-[#030A06]">
-        <div className="w-full flex justify-center bg-[#030A06]">
-          <div className="relative w-full max-w-[1440px] aspect-video max-h-[calc(100svh-124px)] bg-[#030A06] overflow-hidden">
-            <video
-              ref={heroVideoRef}
-              src="/videos/hero-main.mp4"
-              autoPlay
-              loop
-              muted={muted}
-              playsInline
-              className="w-full h-full object-contain object-center"
-            />
-          </div>
+        <div className="relative w-full h-[calc(100svh-120px)] min-h-[500px] bg-[#030A06] overflow-hidden">
+          <video
+            key={videoSrc}
+            ref={heroVideoRef}
+            src={videoSrc}
+            autoPlay
+            loop
+            muted={muted}
+            playsInline
+            className={`w-full h-full object-cover ${
+              isMobileView ? 'object-center' : 'object-top'
+            }`}
+          />
         </div>
 
-        {/* Clean Action Strip Directly Below Video (Never Covers Any Part of Video!) */}
-        <div className="w-full bg-[#030A06] border-b border-white/10 py-3.5 px-4 flex flex-wrap items-center justify-center gap-2.5">
+        {/* Clean Action Strip Directly Below Video (Zero Overlap on Video!) */}
+        <div className="w-full bg-[#030A06] border-b border-white/10 py-3 px-4 flex flex-wrap items-center justify-center gap-2.5">
           <button
             type="button"
             onClick={() => navigate('products')}
