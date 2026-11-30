@@ -11,7 +11,8 @@ services:
       - NODE_ENV=production
       - PORT=5195
       - HOST=0.0.0.0
-      - ADMIN_PIN=${ADMIN_PIN:-2026}
+      - SUPER_ADMIN_EMAIL=${SUPER_ADMIN_EMAIL:-admin@nutrifieldagro.in}
+      - SUPER_ADMIN_PASSWORD=${SUPER_ADMIN_PASSWORD:-Nutrifield@2026}
     volumes:
       - nutrifield_data:/app/server/data
 

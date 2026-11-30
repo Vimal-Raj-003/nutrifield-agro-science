@@ -24,6 +24,17 @@ interface Props {
 export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Props) {
   const [activeIdx, setActiveIdx] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 640,
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    const onChange = () => setIsMobile(mq.matches)
+    onChange()
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   useEffect(() => {
     if (paused) return
@@ -58,8 +69,8 @@ export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Prop
         </button>
       </div>
 
-      {/* 3D Fanned Coverflow Deck */}
-      <div className="relative h-[340px] sm:h-[390px] w-full flex items-center justify-center overflow-visible">
+      {/* 3D Fanned Coverflow Deck — Overflow-Hidden Prevents Any Mobile Horizontal Scroll Glitch */}
+      <div className="relative h-[340px] sm:h-[390px] w-full flex items-center justify-center overflow-hidden">
         {/* Left / Right Subtle Navigation Arrows */}
         <button
           type="button"
@@ -87,7 +98,7 @@ export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Prop
 
           const abs = Math.abs(offset)
           const isCenter = offset === 0
-          const translateX = offset * 175
+          const translateX = offset * (isMobile ? 112 : 175)
           const scale = isCenter ? 1 : abs === 1 ? 0.84 : 0.68
           const opacity = isCenter ? 1 : abs === 1 ? 0.82 : 0.42
           const zIndex = 20 - abs * 5
@@ -101,8 +112,8 @@ export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Prop
                 opacity,
                 rotateY: offset * -10,
               }}
-              transition={{ type: 'spring', stiffness: 220, damping: 26 }}
-              style={{ zIndex }}
+              transition={{ type: 'spring', stiffness: 200, damping: 26 }}
+              style={{ zIndex, willChange: 'transform, opacity' }}
               onClick={() => {
                 if (!isCenter) setActiveIdx(idx)
               }}

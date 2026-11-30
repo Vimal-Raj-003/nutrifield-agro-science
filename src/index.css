@@ -50,6 +50,8 @@
   body {
     margin: 0;
     overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     background-color: #07160e;
     color: #fbfcf8;
     scrollbar-width: none;
