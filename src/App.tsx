@@ -346,12 +346,12 @@ export default function App() {
                     setBasketOpen(true)
                   }}
                   aria-label="Open Orchard Bucket"
-                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-[#F2B705] hover:bg-[#dfa704] text-[#0E2A1D] text-xs font-extrabold cursor-pointer shadow-lg transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-[#1E7A43] hover:bg-[#166235] border border-[#A3D65C]/55 text-white text-xs font-extrabold cursor-pointer shadow-lg transition-colors"
                 >
-                  <ShoppingBasket className="w-4 h-4" />
+                  <ShoppingBasket className="w-4 h-4 text-[#E5D3A1]" />
                   <span>{pickedCount}</span>
                   {pickedTotal > 0 && (
-                    <span className="hidden sm:inline">· ₹{pickedTotal.toLocaleString('en-IN')}</span>
+                    <span className="hidden sm:inline text-[#E5D3A1]">· ₹{pickedTotal.toLocaleString('en-IN')}</span>
                   )}
                 </motion.button>
                 <AnimatePresence>
@@ -581,7 +581,7 @@ export default function App() {
                     <button
                       type="submit"
                       disabled={bBusy}
-                      className="w-full min-h-[42px] rounded-full bg-[#F2B705] text-[#0E2A1D] font-extrabold text-xs uppercase tracking-[0.14em] cursor-pointer"
+                      className="w-full min-h-[42px] rounded-full bg-[#1E7A43] hover:bg-[#166235] border border-[#A3D65C]/50 text-white font-bold text-xs uppercase tracking-[0.14em] cursor-pointer"
                     >
                       {bBusy ? 'Submitting...' : 'Confirm Order'}
                     </button>

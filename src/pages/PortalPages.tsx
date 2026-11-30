@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronDown,
   FlaskConical,
+  Globe2,
   Lock,
   Mail,
   MapPin,
@@ -16,6 +17,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react'
+import { OrchardCoverflowStage, type CoverflowProduct } from '../components/OrchardCoverflowStage'
 import { COPY, FAQS, FARMER_STORIES, NURSERY_PLANTS, PRODUCTS, type Lang } from '../data/content'
 import { apiJson } from '../lib/api'
 
@@ -118,13 +120,70 @@ interface SharedProps {
 
 function rateMetric(val: number, low: number, high: number) {
   if (val < low) return { label: 'Low', color: 'bg-[#C0453A] text-white' }
-  if (val > high) return { label: 'High', color: 'bg-[#C9922E] text-white' }
+  if (val > high) return { label: 'High', color: 'bg-[#B8862D] text-white' }
   return { label: 'Optimal', color: 'bg-[#1E7A43] text-white' }
 }
 
-// Minimal Frosted-Glass Card Class — Airy, Luminous, Lets Natural Background Glow Through
-const GLASS_CARD =
-  'rounded-2xl bg-white/[0.08] hover:bg-white/[0.12] backdrop-blur-xl border border-white/20 hover:border-[#F2B705]/65 shadow-[0_12px_36px_rgba(0,0,0,0.32)] transition-all duration-300'
+// Clear, Background-Merging Botanical Glass Card with Tactile Hover Lift & Emerald Glow
+const MERGE_CARD =
+  'rounded-2xl bg-[#05140B]/36 hover:bg-[#071D10]/52 backdrop-blur-sm border border-white/18 hover:border-[#A3D65C]/65 shadow-[0_10px_28px_rgba(0,0,0,0.28)] hover:shadow-[0_18px_42px_rgba(0,0,0,0.45)] transition-all duration-300'
+
+// Refined Botanical Emerald Primary CTA (Calm, Natural, Never Harsh Yellow)
+const PRIMARY_BTN =
+  'bg-[#1E7A43] hover:bg-[#166235] border border-[#A3D65C]/50 text-white shadow-[0_8px_24px_rgba(0,0,0,0.32)] transition-all cursor-pointer'
+
+const COVERFLOW_ITEMS: CoverflowProduct[] = [
+  {
+    id: 'bb-essence-250',
+    category: 'BLUEBERRY ESSENCE',
+    meta: '250 ML DARK GLASS',
+    name: 'Pure Blueberry Essence',
+    price: 680,
+    step: 1,
+    image: '/images/photos/blueberry-essence-extract.jpg',
+    originTag: 'Shimla Polyhouse',
+  },
+  {
+    id: 'apple-gala-m9',
+    category: 'EUROPE IMPORTED HDP APPLE',
+    meta: 'ITALY / EU CLONAL M9',
+    name: 'Gala Schnico Red (M9)',
+    price: 240,
+    step: 10,
+    image: '/images/photos/hero-apple-orchard.jpg',
+    originTag: 'Imported from Europe',
+  },
+  {
+    id: 'blueberry-southern-highbush',
+    category: 'IMPORTED BERRY SAPLING',
+    meta: 'EU TISSUE-CULTURE PLUG',
+    name: 'Southern Highbush Blueberry',
+    price: 320,
+    step: 10,
+    image: '/images/photos/blueberry-orchard.jpg',
+    originTag: 'Europe Tissue Culture',
+  },
+  {
+    id: 'bb-concentrate-500',
+    category: 'COLD-PRESSED EXTRACT',
+    meta: '500 ML SEALED BOTTLE',
+    name: 'Blueberry Concentrate',
+    price: 1250,
+    step: 1,
+    image: '/images/photos/blueberry-pack-seal.jpg',
+    originTag: 'Cold-Pressed Pure',
+  },
+  {
+    id: 'persimmon-fuyu',
+    category: 'ELITE IMPORTED NURSERY',
+    meta: 'NZ / EU MOTHER BLOCK',
+    name: 'Fuyu Sweet Persimmon',
+    price: 290,
+    step: 10,
+    image: '/images/photos/hdp-nursery.jpg',
+    originTag: 'Europe & NZ Stock',
+  },
+]
 
 /* ========================= 1. HOME PAGE ========================= */
 export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
@@ -135,7 +194,6 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
     () => typeof window !== 'undefined' && window.innerWidth < 768,
   )
 
-  // Dynamically match native 9:16 video on Mobile/iPhone and 16:9 HD video on Desktop/Tablet
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)')
     const onChange = () => setIsMobileView(mq.matches)
@@ -146,8 +204,6 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
 
   const videoSrc = isMobileView ? '/videos/hero-mobile.mp4' : '/videos/hero-desktop.mp4'
 
-  // Attempt automatic unmuted playback immediately; if browser blocks autoplay with audio,
-  // auto-unmute on the very first user pointer/key interaction unless user explicitly muted.
   useEffect(() => {
     const v = heroVideoRef.current
     if (!v) return
@@ -202,9 +258,9 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
     {
       page: 'nursery' as PageKey,
       image: '/images/photos/hdp-nursery.jpg',
-      tag: lang === 'hi' ? 'नर्सरी' : 'Nursery',
-      title: lang === 'hi' ? 'हाई-डेंसिटी नर्सरी' : 'HDP Nursery',
-      desc: lang === 'hi' ? 'वायरस-मुक्त सेब M9 व ब्लूबेरी' : 'Virus-free Apple M9 & Blueberries',
+      tag: lang === 'hi' ? 'यूरोप इम्पोर्ट नर्सरी' : 'Europe Imports',
+      title: lang === 'hi' ? 'हाई-डेंसिटी नर्सरी' : 'European HDP Nursery',
+      desc: lang === 'hi' ? 'यूरोप से आयातित सेब M9 व ब्लूबेरी' : 'Imported EU Apple M9 & Blueberry saplings',
     },
     {
       page: 'products' as PageKey,
@@ -222,38 +278,11 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
     },
   ]
 
-  const featuredItems = [
-    {
-      id: 'bb-essence-250',
-      name: 'Pure Blueberry Essence',
-      meta: '250 ml Glass Bottle',
-      price: 680,
-      step: 1,
-      image: '/images/photos/blueberry-essence-extract.jpg',
-    },
-    {
-      id: 'apple-gala-m9',
-      name: 'Gala Schnico Red (Apple)',
-      meta: 'Clonal M9 · Virus-Free',
-      price: 240,
-      step: 10,
-      image: '/images/photos/hero-apple-orchard.jpg',
-    },
-    {
-      id: 'blueberry-southern-highbush',
-      name: 'Highbush Blueberry',
-      meta: 'Certified Tissue-Culture',
-      price: 320,
-      step: 10,
-      image: '/images/photos/blueberry-orchard.jpg',
-    },
-  ]
-
   return (
     <div className="w-full">
-      {/* 1. TRUE FULL-VIEW EDGE-TO-EDGE HERO VIDEO — 16:9 HD on Desktop/Tablet, 9:16 Portrait on Mobile/iPhone */}
+      {/* 1. FULL-VIEW HERO VIDEO — Buttons Docked ON Video, Bottom Watermark (www.nutrifield.com) Cleanly Masked */}
       <section className="relative z-20 w-full pt-16 bg-[#030A06]">
-        <div className="relative w-full aspect-[478/850] max-h-[calc(100svh-176px)] md:aspect-auto md:h-[calc(100svh-120px)] md:min-h-[500px] bg-[#030A06] overflow-hidden">
+        <div className="relative w-full aspect-[478/850] max-h-[calc(100svh-64px)] md:aspect-auto md:h-[calc(100svh-64px)] md:min-h-[540px] bg-[#030A06] overflow-hidden">
           <video
             key={videoSrc}
             ref={heroVideoRef}
@@ -266,44 +295,52 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
               isMobileView ? 'object-contain object-top' : 'object-cover object-top'
             }`}
           />
-        </div>
 
-        {/* Clean Action Strip Directly Below Video (Zero Overlap on Video!) */}
-        <div className="w-full bg-[#030A06] border-b border-white/10 py-3 px-4 flex flex-wrap items-center justify-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => navigate('products')}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-5 rounded-full bg-[#F2B705] hover:bg-[#dfa704] text-[#0E2A1D] font-extrabold text-xs uppercase tracking-[0.13em] shadow cursor-pointer transition-transform hover:-translate-y-0.5"
-          >
-            <span>{lang === 'hi' ? 'उत्पाद देखें' : 'See Products'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('soil-test')}
-            className="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full bg-white/10 hover:bg-white/18 border border-white/20 text-white font-bold text-xs uppercase tracking-[0.13em] cursor-pointer transition-colors"
-          >
-            {lang === 'hi' ? 'मिट्टी जांच' : 'Book Soil Test'}
-          </button>
-          <button
-            type="button"
-            onClick={toggleHeroSound}
-            aria-label={muted ? 'Unmute video sound' : 'Mute video sound'}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-white/10 hover:bg-white/18 border border-white/20 text-xs font-bold text-white cursor-pointer transition-colors"
-          >
-            {muted ? (
-              <VolumeX className="w-4 h-4 text-[#F2B705]" />
-            ) : (
-              <Volume2 className="w-4 h-4 text-[#A3D65C]" />
-            )}
-            <span>{muted ? 'Sound Off' : 'Sound On'}</span>
-          </button>
+          {/* Smooth Dark Botanical Bottom Veil — Cleanly Hides www.nutrifield.com Watermark Inside Video */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-32 z-10"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(3,10,6,0) 0%, rgba(3,10,6,0.88) 52%, rgba(3,10,6,1) 100%)',
+            }}
+          />
+
+          {/* Hero CTA Buttons Docked Elegantly Right Over the Bottom Edge of the Video */}
+          <div className="absolute inset-x-0 bottom-5 sm:bottom-6 z-20 px-4 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate('products')}
+              className={`inline-flex items-center gap-1.5 min-h-[40px] px-5 rounded-full font-bold text-xs uppercase tracking-[0.14em] hover:-translate-y-0.5 ${PRIMARY_BTN}`}
+            >
+              <span>{lang === 'hi' ? 'उत्पाद देखें' : 'See Products'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('soil-test')}
+              className="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full bg-[#07190F]/75 hover:bg-[#10301E] backdrop-blur-md border border-white/25 text-white font-bold text-xs uppercase tracking-[0.14em] cursor-pointer transition-colors"
+            >
+              {lang === 'hi' ? 'मिट्टी जांच' : 'Book Soil Test'}
+            </button>
+            <button
+              type="button"
+              onClick={toggleHeroSound}
+              aria-label={muted ? 'Unmute video sound' : 'Mute video sound'}
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-[#07190F]/75 hover:bg-[#10301E] backdrop-blur-md border border-white/25 text-xs font-bold text-white cursor-pointer transition-colors"
+            >
+              {muted ? (
+                <VolumeX className="w-4 h-4 text-[#E5D3A1]" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-[#A3D65C]" />
+              )}
+              <span>{muted ? 'Sound Off' : 'Sound On'}</span>
+            </button>
+          </div>
         </div>
       </section>
 
-      {/* 2. NATURAL ORCHARD BACKGROUND STARTS STRICTLY BELOW HERO VIDEO + MINIMAL GLASSY CARDS */}
+      {/* 2. NATURAL ORCHARD BACKGROUND STRICTLY BELOW VIDEO + 3D COVERFLOW + MERGING GLASS CARDS */}
       <section className="relative w-full overflow-hidden">
-        {/* Natural Orchard Photo Strictly Scoped Below the Video (Never Spoils the Hero Video!) */}
         <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
           <img
             src="/images/photos/hero-apple-orchard.jpg"
@@ -314,16 +351,24 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(3,10,6,0.92) 0%, rgba(5,17,10,0.48) 18%, rgba(5,17,10,0.52) 82%, rgba(4,12,7,0.88) 100%)',
+                'linear-gradient(180deg, rgba(3,10,6,0.92) 0%, rgba(5,17,10,0.44) 16%, rgba(5,17,10,0.48) 84%, rgba(4,12,7,0.88) 100%)',
             }}
           />
         </div>
 
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-14 space-y-14">
-          {/* 4 Minimal Glassy Visual Portal Cards */}
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-16 space-y-20">
+          {/* Signature 3D Coverflow Stage (Blueberry Essence & European Imported HDP Saplings) */}
+          <OrchardCoverflowStage
+            items={COVERFLOW_ITEMS}
+            basket={basket}
+            onPick={onPick}
+            onOpenAll={() => navigate('products')}
+          />
+
+          {/* 4 Background-Merging Portal Cards with Smooth Hover Effects */}
           <div className="space-y-5">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#A3D65C]">
+              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#E5D3A1]">
                 EXPLORE NUTRIFIELD
               </p>
               <h2 className="font-heading text-2xl sm:text-3xl font-semibold text-white">
@@ -341,119 +386,33 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.45, delay: idx * 0.06 }}
-                  whileHover={{ y: -6 }}
-                  className={`group text-left overflow-hidden cursor-pointer flex flex-col ${GLASS_CARD}`}
+                  whileHover={{ y: -7 }}
+                  className={`group text-left overflow-hidden cursor-pointer flex flex-col ${MERGE_CARD}`}
                 >
                   <div className="relative h-36 w-full overflow-hidden">
                     <img
                       src={card.image}
                       alt={card.title}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-[10px] font-bold uppercase tracking-[0.12em] text-[#A3D65C]">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-sm border border-white/20 text-[10px] font-bold uppercase tracking-[0.12em] text-[#E5D3A1]">
                       {card.tag}
                     </span>
                   </div>
                   <div className="p-4 flex-1 flex flex-col justify-between gap-2">
                     <div>
-                      <h3 className="font-heading text-base font-semibold text-white group-hover:text-[#F2B705] transition-colors">
+                      <h3 className="font-heading text-base font-semibold text-white group-hover:text-[#E5D3A1] transition-colors">
                         {card.title}
                       </h3>
-                      <p className="text-xs text-white/78 mt-1 leading-snug">{card.desc}</p>
+                      <p className="text-xs text-white/82 mt-1 leading-snug">{card.desc}</p>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#F2B705] pt-1">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A3D65C] group-hover:text-[#E5D3A1] pt-1 transition-colors">
                       Explore <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                     </span>
                   </div>
                 </motion.button>
               ))}
-            </div>
-          </div>
-
-          {/* 3 Minimal Glassy Featured Picks (Jump-Into-Bucket Ready) */}
-          <div className="space-y-5">
-            <div className="flex items-end justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#F2B705]">
-                  SHIMLA &amp; SONIPAT PICKS
-                </p>
-                <h2 className="font-heading text-2xl sm:text-3xl font-semibold text-white">
-                  {lang === 'hi' ? 'ब्लूबेरी व नर्सरी चयन' : 'Blueberry Essence & HDP Saplings'}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate('products')}
-                className="text-xs font-bold text-[#A3D65C] hover:text-[#F2B705] inline-flex items-center gap-1 cursor-pointer"
-              >
-                All Products <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {featuredItems.map((item, idx) => {
-                const qty = basket[item.id] || 0
-                return (
-                  <motion.div
-                    key={item.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.45, delay: idx * 0.08 }}
-                    whileHover={{ y: -5 }}
-                    className={`group overflow-hidden flex flex-col ${GLASS_CARD}`}
-                  >
-                    <div className="relative h-36 overflow-hidden">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
-                      />
-                      <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#F2B705] text-[#0E2A1D] text-xs font-extrabold">
-                        ₹{item.price.toLocaleString('en-IN')}
-                      </span>
-                    </div>
-                    <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                      <div>
-                        <h3 className="font-heading text-base font-semibold text-white">{item.name}</h3>
-                        <p className="text-xs text-[#A3D65C] mt-0.5">{item.meta}</p>
-                      </div>
-                      {qty === 0 ? (
-                        <button
-                          type="button"
-                          onClick={(e) => onPick(item.id, item.step, item.image, e.currentTarget)}
-                          className="w-full min-h-[36px] rounded-full bg-white/14 hover:bg-[#F2B705] hover:text-[#0E2A1D] border border-white/25 text-xs font-bold uppercase tracking-[0.12em] transition-colors cursor-pointer"
-                        >
-                          {item.step > 1 ? `+ Pick ${item.step}` : '+ Add to Bucket'}
-                        </button>
-                      ) : (
-                        <div className="flex items-center justify-between bg-[#14532D]/85 rounded-full p-1 border border-[#A3D65C]/45">
-                          <button
-                            type="button"
-                            onClick={() => onPick(item.id, -item.step)}
-                            aria-label="Remove"
-                            className="w-7 h-7 rounded-full bg-black/30 flex items-center justify-center cursor-pointer"
-                          >
-                            <Minus className="w-3.5 h-3.5" />
-                          </button>
-                          <span className="text-xs font-bold">
-                            {qty} · ₹{(qty * item.price).toLocaleString('en-IN')}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => onPick(item.id, item.step, item.image, e.currentTarget)}
-                            aria-label="Add"
-                            className="w-7 h-7 rounded-full bg-[#F2B705] text-[#0E2A1D] flex items-center justify-center cursor-pointer"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                )
-              })}
             </div>
           </div>
         </div>
@@ -486,7 +445,7 @@ export function ProductsView({ lang, basket, onPick }: SharedProps) {
   return (
     <div className="pt-24 pb-16 px-4 sm:px-6 max-w-5xl mx-auto space-y-8">
       <div className="space-y-1.5 max-w-xl">
-        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#93C5FD]">
+        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#E5D3A1]">
           {lang === 'hi' ? 'ब्लूबेरी एसेंस और विशेष पोषण' : 'BLUEBERRY ESSENCE & NUTRITION'}
         </p>
         <h1 className="font-heading text-3xl sm:text-4xl font-semibold text-white">
@@ -502,8 +461,8 @@ export function ProductsView({ lang, basket, onPick }: SharedProps) {
             onClick={() => setCat(c)}
             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
               cat === c
-                ? 'bg-[#F2B705] border-[#F2B705] text-[#0E2A1D]'
-                : 'bg-white/[0.08] backdrop-blur-md border-white/20 text-white/85 hover:text-white'
+                ? 'bg-[#1E7A43] border-[#A3D65C]/60 text-white shadow'
+                : 'bg-[#05140B]/40 backdrop-blur-sm border-white/20 text-white/85 hover:border-[#A3D65C]/50'
             }`}
           >
             {c}
@@ -518,32 +477,32 @@ export function ProductsView({ lang, basket, onPick }: SharedProps) {
             return (
               <motion.div
                 key={pack.id}
-                whileHover={{ y: -5 }}
-                className={`group overflow-hidden flex flex-col ${GLASS_CARD}`}
+                whileHover={{ y: -6 }}
+                className={`group overflow-hidden flex flex-col ${MERGE_CARD}`}
               >
                 <div className="relative h-36 overflow-hidden">
                   <img
                     src={pack.image}
                     alt={pack.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
-                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/55 text-[10px] font-bold text-[#93C5FD]">
+                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/55 text-[10px] font-bold text-[#E5D3A1]">
                     {pack.pack}
                   </span>
-                  <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#F2B705] text-[#0E2A1D] text-xs font-extrabold">
+                  <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#091C11]/85 border border-[#E5D3A1]/50 text-[#E5D3A1] text-xs font-extrabold">
                     ₹{pack.price.toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                   <div>
                     <h3 className="font-heading text-base font-semibold text-white">{pack.name}</h3>
-                    <p className="text-xs text-white/78 mt-1">{pack.summary}</p>
+                    <p className="text-xs text-white/80 mt-1">{pack.summary}</p>
                   </div>
                   {qty === 0 ? (
                     <button
                       type="button"
                       onClick={(e) => onPick(pack.id, 1, pack.image, e.currentTarget)}
-                      className="w-full min-h-[36px] rounded-full bg-white/14 hover:bg-[#F2B705] hover:text-[#0E2A1D] border border-white/25 text-xs font-bold uppercase tracking-[0.12em] transition-colors cursor-pointer"
+                      className={`w-full min-h-[36px] rounded-full text-xs font-bold uppercase tracking-[0.12em] ${PRIMARY_BTN}`}
                     >
                       + Add to Bucket
                     </button>
@@ -564,7 +523,7 @@ export function ProductsView({ lang, basket, onPick }: SharedProps) {
                         type="button"
                         onClick={(e) => onPick(pack.id, 1, pack.image, e.currentTarget)}
                         aria-label="Increase quantity"
-                        className="w-7 h-7 rounded-full bg-[#F2B705] text-[#0E2A1D] flex items-center justify-center cursor-pointer"
+                        className="w-7 h-7 rounded-full bg-[#1E7A43] border border-[#A3D65C]/50 text-white flex items-center justify-center cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -585,20 +544,20 @@ export function ProductsView({ lang, basket, onPick }: SharedProps) {
             return (
               <motion.div
                 key={item.id}
-                whileHover={{ y: -5 }}
-                className={`p-4 flex flex-col justify-between gap-3 ${GLASS_CARD}`}
+                whileHover={{ y: -6 }}
+                className={`p-4 flex flex-col justify-between gap-3 ${MERGE_CARD}`}
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2 text-[10px]">
                     <span className="font-bold uppercase tracking-[0.12em] text-[#A3D65C]">
                       {item.category}
                     </span>
-                    <span className="font-extrabold text-[#F2B705] text-xs">
+                    <span className="font-extrabold text-[#E5D3A1] text-xs">
                       ₹{price.toLocaleString('en-IN')}
                     </span>
                   </div>
                   <h3 className="font-heading text-base font-semibold text-white">{item.name}</h3>
-                  <p className="text-xs text-white/78 leading-relaxed">{item.summary}</p>
+                  <p className="text-xs text-white/80 leading-relaxed">{item.summary}</p>
                 </div>
 
                 {qty === 0 ? (
@@ -607,7 +566,7 @@ export function ProductsView({ lang, basket, onPick }: SharedProps) {
                     onClick={(e) =>
                       onPick(item.id, 1, '/images/photos/soil-testing-lab.jpg', e.currentTarget)
                     }
-                    className="w-full min-h-[36px] rounded-full bg-white/14 hover:bg-[#1E7A43] border border-white/25 text-xs font-bold uppercase tracking-[0.12em] transition-colors cursor-pointer"
+                    className={`w-full min-h-[36px] rounded-full text-xs font-bold uppercase tracking-[0.12em] ${PRIMARY_BTN}`}
                   >
                     + Add to Bucket
                   </button>
@@ -630,7 +589,7 @@ export function ProductsView({ lang, basket, onPick }: SharedProps) {
                         onPick(item.id, 1, '/images/photos/soil-testing-lab.jpg', e.currentTarget)
                       }
                       aria-label="Increase quantity"
-                      className="w-7 h-7 rounded-full bg-[#F2B705] text-[#0E2A1D] flex items-center justify-center cursor-pointer"
+                      className="w-7 h-7 rounded-full bg-[#1E7A43] border border-[#A3D65C]/50 text-white flex items-center justify-center cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -645,7 +604,7 @@ export function ProductsView({ lang, basket, onPick }: SharedProps) {
   )
 }
 
-/* ========================= 3. HDP NURSERY PAGE ========================= */
+/* ========================= 3. HDP NURSERY PAGE (WITH EUROPEAN PLANT IMPORTS) ========================= */
 export function NurseryView({ lang, basket, onPick }: SharedProps) {
   const [cat, setCat] = useState<string>('All')
   const categories = ['All', 'Apple HDP', 'Blueberry', 'Persimmon', 'Rootstocks']
@@ -654,15 +613,23 @@ export function NurseryView({ lang, basket, onPick }: SharedProps) {
 
   return (
     <div className="pt-24 pb-16 px-4 sm:px-6 max-w-5xl mx-auto space-y-8">
-      <div className="space-y-1.5 max-w-xl">
-        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#A3D65C]">
-          {lang === 'hi' ? 'प्रमाणित हाई-डेंसिटी नर्सरी' : 'CERTIFIED HDP NURSERY'}
+      <div className="space-y-2 max-w-2xl">
+        <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.24em] text-[#E5D3A1]">
+          <Globe2 className="w-3.5 h-3.5 text-[#A3D65C]" />
+          <span>
+            {lang === 'hi'
+              ? 'यूरोप व न्यूज़ीलैंड से आयातित प्रमाणित नर्सरी'
+              : 'DIRECT EUROPEAN & NEW ZEALAND PLANT IMPORTS · HDP NURSERY'}
+          </span>
         </p>
         <h1 className="font-heading text-3xl sm:text-4xl font-semibold text-white">
           {lang === 'hi'
-            ? 'स्वस्थ पौधों से जीवंत मिट्टी तक।'
-            : 'From Healthy Saplings to Living Soil.'}
+            ? 'यूरोप से आयातित वायरस-मुक्त पौधे।'
+            : 'Imported European Saplings, Grown for Indian Orchards.'}
         </h1>
+        <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+          We import elite virus-indexed clonal mother plants and tissue-culture stock directly from Europe (Italy &amp; Netherlands) and New Zealand — quarantine-cleared and hardened in our bio-secure Himachal polyhouses.
+        </p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -673,8 +640,8 @@ export function NurseryView({ lang, basket, onPick }: SharedProps) {
             onClick={() => setCat(c)}
             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
               cat === c
-                ? 'bg-[#F2B705] border-[#F2B705] text-[#0E2A1D]'
-                : 'bg-white/[0.08] backdrop-blur-md border-white/20 text-white/85 hover:text-white'
+                ? 'bg-[#1E7A43] border-[#A3D65C]/60 text-white shadow'
+                : 'bg-[#05140B]/40 backdrop-blur-sm border-white/20 text-white/85 hover:border-[#A3D65C]/50'
             }`}
           >
             {c}
@@ -689,19 +656,19 @@ export function NurseryView({ lang, basket, onPick }: SharedProps) {
           return (
             <motion.div
               key={plant.id}
-              whileHover={{ y: -5 }}
-              className={`group overflow-hidden flex flex-col ${GLASS_CARD}`}
+              whileHover={{ y: -6 }}
+              className={`group overflow-hidden flex flex-col ${MERGE_CARD}`}
             >
               <div className="relative h-36 overflow-hidden">
                 <img
                   src={plant.image}
                   alt={plant.name}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-                <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/55 text-[10px] font-bold uppercase text-[#A3D65C]">
-                  {plant.category}
+                <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/60 text-[10px] font-bold uppercase text-[#E5D3A1]">
+                  {plant.origin}
                 </span>
-                <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#F2B705] text-[#0E2A1D] text-xs font-extrabold">
+                <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#091C11]/85 border border-[#E5D3A1]/50 text-[#E5D3A1] text-xs font-extrabold">
                   ₹{price} / plant
                 </span>
               </div>
@@ -716,7 +683,7 @@ export function NurseryView({ lang, basket, onPick }: SharedProps) {
                   <button
                     type="button"
                     onClick={(e) => onPick(plant.id, 10, plant.image, e.currentTarget)}
-                    className="w-full min-h-[36px] rounded-full bg-white/14 hover:bg-[#1E7A43] border border-white/25 text-xs font-bold uppercase tracking-[0.12em] transition-colors cursor-pointer"
+                    className={`w-full min-h-[36px] rounded-full text-xs font-bold uppercase tracking-[0.12em] ${PRIMARY_BTN}`}
                   >
                     + Pick 10 Saplings
                   </button>
@@ -737,7 +704,7 @@ export function NurseryView({ lang, basket, onPick }: SharedProps) {
                       type="button"
                       onClick={(e) => onPick(plant.id, 10, plant.image, e.currentTarget)}
                       aria-label="Add 10 saplings"
-                      className="w-7 h-7 rounded-full bg-[#F2B705] text-[#0E2A1D] flex items-center justify-center cursor-pointer"
+                      className="w-7 h-7 rounded-full bg-[#1E7A43] border border-[#A3D65C]/50 text-white flex items-center justify-center cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -749,11 +716,16 @@ export function NurseryView({ lang, basket, onPick }: SharedProps) {
         })}
       </div>
 
-      <div className="flex flex-wrap gap-2.5 text-xs text-white/85 pt-2">
-        {['Elite Mother Trees', 'ELISA / PCR Virus-Free', 'Bio-Secure Polyhouse', 'Field Hardened'].map((b) => (
+      <div className="flex flex-wrap gap-2.5 text-xs text-white/88 pt-2">
+        {[
+          'Imported from Europe (Italy & Netherlands)',
+          'ELISA / PCR Virus-Free Certified',
+          'Quarantine-Cleared Bio-Secure Polyhouse',
+          'Acclimatized for Himachal & Northern India',
+        ].map((b) => (
           <span
             key={b}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/18"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#05140B]/40 backdrop-blur-sm border border-white/18"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#A3D65C]" /> {b}
           </span>
@@ -763,7 +735,7 @@ export function NurseryView({ lang, basket, onPick }: SharedProps) {
   )
 }
 
-/* ========================= 4. SOIL & LEAF LAB PAGE ========================= */
+/* ========================= 4. SOIL & LEAF LAB PAGE (CLEAR BACKGROUND-MERGING CARDS + HOVER EFFECTS + CALM EMERALD CTA) ========================= */
 export function SoilLabView({ lang }: { lang: Lang }) {
   const t = COPY[lang]
   const [ph, setPh] = useState(6.2)
@@ -806,16 +778,19 @@ export function SoilLabView({ lang }: { lang: Lang }) {
   return (
     <div className="pt-24 pb-16 px-4 sm:px-6 max-w-5xl mx-auto space-y-8">
       <div className="space-y-1.5 max-w-xl">
-        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#F2B705]">
+        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#E5D3A1]">
           {lang === 'hi' ? 'मिट्टी और पत्ती प्रयोगशाला' : 'LAB-TO-SOIL DIAGNOSTICS'}
         </p>
-        <h1 className="font-heading text-3xl sm:text-4xl font-semibold text-white">
+        <h1 className="font-heading text-3xl sm:text-4xl font-semibold text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.65)]">
           {lang === 'hi' ? 'अपनी मिट्टी की जांच कराएं।' : 'Test Your Soil & Leaf Health.'}
         </h1>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className={`lg:col-span-6 p-5 sm:p-6 space-y-4 ${GLASS_CARD}`}>
+        <motion.div
+          whileHover={{ y: -5 }}
+          className={`lg:col-span-6 p-5 sm:p-6 space-y-4 ${MERGE_CARD}`}
+        >
           <div className="flex items-center gap-2">
             <FlaskConical className="w-5 h-5 text-[#A3D65C]" />
             <h2 className="font-heading text-lg font-semibold">
@@ -832,8 +807,8 @@ export function SoilLabView({ lang }: { lang: Lang }) {
             ].map((row) => (
               <div key={row.label} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-white/90">
-                    {row.label}: <strong className="text-[#F2B705]">{row.val}{row.unit}</strong>
+                  <span className="font-medium text-white/95">
+                    {row.label}: <strong className="text-[#E5D3A1]">{row.val}{row.unit}</strong>
                   </span>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${row.badge.color}`}>
                     {row.badge.label}
@@ -846,14 +821,17 @@ export function SoilLabView({ lang }: { lang: Lang }) {
                   step={row.step}
                   value={row.val}
                   onChange={(e) => row.set(Number(e.target.value))}
-                  className="w-full accent-[#F2B705]"
+                  className="w-full accent-[#A3D65C]"
                 />
               </div>
             ))}
           </div>
-        </div>
+        </motion.div>
 
-        <div className={`lg:col-span-6 p-5 sm:p-6 space-y-4 ${GLASS_CARD}`}>
+        <motion.div
+          whileHover={{ y: -5 }}
+          className={`lg:col-span-6 p-5 sm:p-6 space-y-4 ${MERGE_CARD}`}
+        >
           <h2 className="font-heading text-lg font-semibold">
             {lang === 'hi' ? 'लैब टेस्ट बुक करें' : 'Book Soil & Leaf Test'}
           </h2>
@@ -863,11 +841,11 @@ export function SoilLabView({ lang }: { lang: Lang }) {
           </p>
 
           {refId ? (
-            <div className="p-5 rounded-xl bg-[#14532D] border border-[#A3D65C]/40 text-center space-y-1">
+            <div className="p-5 rounded-xl bg-[#14532D]/90 border border-[#A3D65C]/40 text-center space-y-1">
               <CheckCircle2 className="w-7 h-7 text-[#A3D65C] mx-auto" />
               <p className="font-heading text-lg">Booking Confirmed</p>
               <p className="text-xs">
-                Ref: <strong className="text-[#F2B705]">{refId}</strong>
+                Ref: <strong className="text-[#E5D3A1]">{refId}</strong>
               </p>
             </div>
           ) : (
@@ -878,7 +856,7 @@ export function SoilLabView({ lang }: { lang: Lang }) {
                 placeholder="Farmer Name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/25 border border-white/22 text-sm text-white placeholder:text-white/60"
+                className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/30 border border-white/22 text-sm text-white placeholder:text-white/65"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
@@ -888,7 +866,7 @@ export function SoilLabView({ lang }: { lang: Lang }) {
                   placeholder="10-digit Mobile"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/25 border border-white/22 text-sm text-white placeholder:text-white/60"
+                  className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/30 border border-white/22 text-sm text-white placeholder:text-white/65"
                 />
                 <input
                   type="text"
@@ -896,7 +874,7 @@ export function SoilLabView({ lang }: { lang: Lang }) {
                   placeholder="Primary Crop"
                   value={crop}
                   onChange={(e) => setCrop(e.target.value)}
-                  className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/25 border border-white/22 text-sm text-white placeholder:text-white/60"
+                  className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/30 border border-white/22 text-sm text-white placeholder:text-white/65"
                 />
               </div>
               <input
@@ -905,7 +883,7 @@ export function SoilLabView({ lang }: { lang: Lang }) {
                 placeholder="Village & District (e.g. Kotgarh, Shimla)"
                 value={village}
                 onChange={(e) => setVillage(e.target.value)}
-                className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/25 border border-white/22 text-sm text-white placeholder:text-white/60"
+                className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/30 border border-white/22 text-sm text-white placeholder:text-white/65"
               />
               <label className="flex items-start gap-2 text-xs text-white/85 cursor-pointer">
                 <input
@@ -920,13 +898,13 @@ export function SoilLabView({ lang }: { lang: Lang }) {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full min-h-[42px] rounded-full bg-[#F2B705] hover:bg-[#dfa704] text-[#0E2A1D] font-extrabold text-xs uppercase tracking-[0.14em] cursor-pointer"
+                className={`w-full min-h-[42px] rounded-full font-bold text-xs uppercase tracking-[0.14em] ${PRIMARY_BTN}`}
               >
                 {busy ? 'Booking...' : 'Confirm Soil Test Booking'}
               </button>
             </form>
           )}
-        </div>
+        </motion.div>
       </div>
     </div>
   )
@@ -938,8 +916,8 @@ export function AboutView({ lang }: { lang: Lang }) {
 
   return (
     <div className="pt-24 pb-16 px-4 sm:px-6 max-w-5xl mx-auto space-y-8">
-      <div className={`p-6 space-y-2.5 ${GLASS_CARD}`}>
-        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#A3D65C]">
+      <motion.div whileHover={{ y: -4 }} className={`p-6 space-y-2.5 ${MERGE_CARD}`}>
+        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#E5D3A1]">
           {lang === 'hi' ? 'हमारे बारे में' : 'ABOUT NUTRIFIELD'}
         </p>
         <h1 className="font-heading text-3xl sm:text-4xl font-semibold text-white">
@@ -948,9 +926,9 @@ export function AboutView({ lang }: { lang: Lang }) {
             : 'Science-Led Horticulture for Smart Farmers.'}
         </h1>
         <p className="text-sm text-white/85 max-w-3xl leading-relaxed">
-          Operating across Shimla (Himachal Pradesh) and Sonipat (Haryana), Nutrifield Agro Science Private Limited delivers ELISA/PCR virus-free High-Density planting material, Lab-to-Soil diagnostics, pure blueberry essence, and specialty crop nutrition.
+          Operating across Shimla (Himachal Pradesh) and Sonipat (Haryana), Nutrifield Agro Science Private Limited imports virus-free European &amp; New Zealand High-Density planting material and delivers Lab-to-Soil diagnostics, pure blueberry essence, and specialty crop nutrition.
         </p>
-      </div>
+      </motion.div>
 
       <div className="space-y-4">
         <h2 className="font-heading text-2xl font-semibold text-white">
@@ -958,19 +936,19 @@ export function AboutView({ lang }: { lang: Lang }) {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {FARMER_STORIES.map((story) => (
-            <div key={story.id} className={`p-5 space-y-2 ${GLASS_CARD}`}>
+            <motion.div key={story.id} whileHover={{ y: -5 }} className={`p-5 space-y-2 ${MERGE_CARD}`}>
               <div>
                 <h3 className="font-heading text-base font-semibold text-white">{story.farmer}</h3>
                 <p className="text-xs text-[#A3D65C]">{story.place}</p>
-                <p className="text-[11px] text-[#F2B705] mt-0.5">{story.crop}</p>
+                <p className="text-[11px] text-[#E5D3A1] mt-0.5">{story.crop}</p>
               </div>
-              <p className="text-xs text-white/82 leading-relaxed">{story.change}</p>
-            </div>
+              <p className="text-xs text-white/84 leading-relaxed">{story.change}</p>
+            </motion.div>
           ))}
         </div>
       </div>
 
-      <div className={`p-5 sm:p-6 space-y-2 ${GLASS_CARD}`}>
+      <div className={`p-5 sm:p-6 space-y-2 ${MERGE_CARD}`}>
         <h2 className="font-heading text-xl font-semibold text-white">
           {lang === 'hi' ? 'अक्सर पूछे जाने वाले प्रश्न' : 'Frequently Asked Questions'}
         </h2>
@@ -990,7 +968,7 @@ export function AboutView({ lang }: { lang: Lang }) {
                 />
               </button>
               {openFaq === idx && (
-                <p className="text-xs text-white/80 mt-2 leading-relaxed">
+                <p className="text-xs text-white/82 mt-2 leading-relaxed">
                   {lang === 'hi' ? item.aHi : item.aEn}
                 </p>
               )}
@@ -1041,7 +1019,7 @@ export function ContactView({ lang }: { lang: Lang }) {
   return (
     <div className="pt-24 pb-16 px-4 sm:px-6 max-w-5xl mx-auto space-y-8">
       <div className="space-y-1.5 max-w-xl">
-        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#F2B705]">
+        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#E5D3A1]">
           {lang === 'hi' ? 'संपर्क करें' : 'CONTACT US'}
         </p>
         <h1 className="font-heading text-3xl sm:text-4xl font-semibold text-white">
@@ -1050,9 +1028,9 @@ export function ContactView({ lang }: { lang: Lang }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className={`lg:col-span-5 p-6 space-y-4 text-sm ${GLASS_CARD}`}>
+        <motion.div whileHover={{ y: -4 }} className={`lg:col-span-5 p-6 space-y-4 text-sm ${MERGE_CARD}`}>
           <h2 className="font-heading text-lg font-semibold">Offices &amp; Helpline</h2>
-          <div className="space-y-2.5 text-xs sm:text-sm text-white/85">
+          <div className="space-y-2.5 text-xs sm:text-sm text-white/88">
             <p className="flex items-start gap-2.5">
               <MapPin className="w-4 h-4 text-[#A3D65C] shrink-0 mt-0.5" />
               <span>Shimla, Himachal Pradesh &amp; Sonipat, Haryana</span>
@@ -1070,14 +1048,14 @@ export function ContactView({ lang }: { lang: Lang }) {
             href="https://wa.me/919800000000?text=Namaste%20Nutrifield%20Agro%20Science%2C%20I%20would%20like%20to%20enquire."
             target="_blank"
             rel="noreferrer"
-            className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] rounded-full bg-[#1E7A43] hover:bg-[#14532D] border border-[#A3D65C]/40 text-xs font-bold uppercase tracking-[0.14em]"
+            className={`w-full inline-flex items-center justify-center gap-2 min-h-[40px] rounded-full text-xs font-bold uppercase tracking-[0.14em] ${PRIMARY_BTN}`}
           >
             <MessageCircle className="w-4 h-4" />
             <span>Message on WhatsApp</span>
           </a>
-        </div>
+        </motion.div>
 
-        <div className={`lg:col-span-7 p-6 space-y-4 ${GLASS_CARD}`}>
+        <motion.div whileHover={{ y: -4 }} className={`lg:col-span-7 p-6 space-y-4 ${MERGE_CARD}`}>
           <h2 className="font-heading text-lg font-semibold">Send an Enquiry</h2>
           <p className="inline-flex items-center gap-1.5 text-xs text-[#A3D65C]">
             <Lock className="w-3.5 h-3.5" />
@@ -1085,11 +1063,11 @@ export function ContactView({ lang }: { lang: Lang }) {
           </p>
 
           {refId ? (
-            <div className="p-5 rounded-xl bg-[#14532D] border border-[#A3D65C]/40 text-center space-y-1">
+            <div className="p-5 rounded-xl bg-[#14532D]/90 border border-[#A3D65C]/40 text-center space-y-1">
               <CheckCircle2 className="w-7 h-7 text-[#A3D65C] mx-auto" />
               <p className="font-heading text-lg">Message Received</p>
               <p className="text-xs">
-                Ref: <strong className="text-[#F2B705]">{refId}</strong>
+                Ref: <strong className="text-[#E5D3A1]">{refId}</strong>
               </p>
             </div>
           ) : (
@@ -1101,7 +1079,7 @@ export function ContactView({ lang }: { lang: Lang }) {
                   placeholder="Your Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/25 border border-white/22 text-sm text-white placeholder:text-white/60"
+                  className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/30 border border-white/22 text-sm text-white placeholder:text-white/65"
                 />
                 <input
                   type="tel"
@@ -1110,22 +1088,22 @@ export function ContactView({ lang }: { lang: Lang }) {
                   placeholder="10-digit Mobile Number"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/25 border border-white/22 text-sm text-white placeholder:text-white/60"
+                  className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/30 border border-white/22 text-sm text-white placeholder:text-white/65"
                 />
               </div>
               <input
                 type="text"
-                placeholder="Topic (Nursery, Blueberry Essence, Soil Lab)"
+                placeholder="Topic (Europe Nursery Imports, Blueberry Essence, Soil Lab)"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/25 border border-white/22 text-sm text-white placeholder:text-white/60"
+                className="w-full min-h-[40px] px-3.5 rounded-xl bg-black/30 border border-white/22 text-sm text-white placeholder:text-white/65"
               />
               <textarea
                 rows={3}
                 placeholder="How can we help your orchard?"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full p-3.5 rounded-xl bg-black/25 border border-white/22 text-sm text-white placeholder:text-white/60"
+                className="w-full p-3.5 rounded-xl bg-black/30 border border-white/22 text-sm text-white placeholder:text-white/65"
               />
               <label className="flex items-start gap-2 text-xs text-white/85 cursor-pointer">
                 <input
@@ -1140,13 +1118,13 @@ export function ContactView({ lang }: { lang: Lang }) {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full min-h-[42px] rounded-full bg-[#F2B705] hover:bg-[#dfa704] text-[#0E2A1D] font-extrabold text-xs uppercase tracking-[0.14em] cursor-pointer"
+                className={`w-full min-h-[42px] rounded-full font-bold text-xs uppercase tracking-[0.14em] ${PRIMARY_BTN}`}
               >
                 {busy ? 'Sending...' : 'Send Enquiry'}
               </button>
             </form>
           )}
-        </div>
+        </motion.div>
       </div>
     </div>
   )
