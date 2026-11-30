@@ -219,7 +219,7 @@ export const NURSERY_PLANTS: NurseryPlant[] = [
     plantingTime: 'Dec – Feb (Dormant)',
     fruitingYear: 'Year 3 Uniform Canopy',
     highlights: ['Adapted to Himachal mid & high hills', 'Strong healed graft union', 'Phased outdoor hardening'],
-    image: '/images/photos/hdp-nursery.jpg',
+    image: '/images/photos/nursery-sapling-care.jpg',
   },
   {
     id: 'blueberry-southern-highbush',
@@ -241,7 +241,7 @@ export const NURSERY_PLANTS: NurseryPlant[] = [
     plantingTime: 'Dec – Feb',
     fruitingYear: 'Year 3–4 High-Value Fruit',
     highlights: ['Crisp sweet edible-firm fruit', 'High market return in Shimla & Kullu', 'Strict caliper & height grading'],
-    image: '/images/photos/hdp-nursery.jpg',
+    image: '/images/photos/persimmon-orchard.jpg',
   },
   {
     id: 'rootstock-m9-mm106',
@@ -252,7 +252,7 @@ export const NURSERY_PLANTS: NurseryPlant[] = [
     plantingTime: 'Contract Propagation Booking',
     fruitingYear: 'Commercial Orchard Foundation',
     highlights: ['Size-controlling architecture', 'Zero collar rot / woolly aphid screening', 'Bulk commercial nursery supply'],
-    image: '/images/photos/hdp-nursery.jpg',
+    image: '/images/photos/clonal-rootstock-graft.jpg',
   },
 ]
 

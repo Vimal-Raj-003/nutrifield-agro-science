@@ -1,22 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from 'framer-motion'
 import {
-  Bird,
   CheckCircle2,
+  FlaskConical,
+  Home,
   Lock,
   Menu,
   MessageCircle,
+  Moon,
+  Package,
+  Phone,
   ShieldCheck,
   ShoppingBasket,
-  VolumeX,
+  Sprout,
+  Sun,
   X,
 } from 'lucide-react'
 import { AskAiWidget } from './components/AskAiWidget'
 import { NutrifieldLogo, SmartFarmersEmblem } from './components/BrandMark'
-import { LivingGardenBackdrop } from './components/LivingGardenBackdrop'
 import type { Lang } from './data/content'
 import { apiJson } from './lib/api'
-import { useNatureAudio } from './lib/useNatureAudio'
 import {
   ALL_BASKET_ITEMS,
   AboutView,
@@ -27,6 +30,7 @@ import {
   SoilLabView,
   type PageKey,
 } from './pages/PortalPages'
+import { FarmerHubView, SmartFarmView } from './pages/SmartAndHubPages'
 import { SuperAdminPage } from './pages/SuperAdminPage'
 
 interface FlyingItem {
@@ -39,36 +43,13 @@ interface FlyingItem {
   qty: number
 }
 
-// Home uses the uploaded Hero Video cleanly (zero old background photo behind it); subpages scroll through their process!
-const PAGE_SCROLL_SEQUENCES: Record<PageKey, string[]> = {
-  home: [''],
-  products: [
-    '/images/photos/blueberry-orchard.jpg',
-    '/images/photos/blueberry-essence-extract.jpg',
-    '/images/photos/blueberry-pack-seal.jpg',
-  ],
-  nursery: [
-    '/images/photos/hdp-nursery.jpg',
-    '/images/photos/nursery-sapling-care.jpg',
-    '/images/photos/hero-apple-orchard.jpg',
-  ],
-  'soil-test': [
-    '/images/photos/soil-sample-collect.jpg',
-    '/images/photos/soil-testing-lab.jpg',
-  ],
-  about: [
-    '/images/photos/smart-farmer-orchard.jpg',
-    '/images/photos/hero-apple-orchard.jpg',
-  ],
-  contact: ['/images/photos/hero-apple-orchard.jpg'],
-  admin: ['/images/photos/hero-apple-orchard.jpg'],
-}
-
 function parseRoute(pathname: string): PageKey {
   const clean = pathname.replace(/\/+$/, '') || '/'
   if (clean === '/products') return 'products'
   if (clean === '/nursery') return 'nursery'
   if (clean === '/soil-test') return 'soil-test'
+  if (clean === '/smart-farm') return 'smart-farm'
+  if (clean === '/knowledge') return 'knowledge'
   if (clean === '/about') return 'about'
   if (clean === '/contact') return 'contact'
   if (clean === '/admin') return 'admin'
@@ -77,14 +58,15 @@ function parseRoute(pathname: string): PageKey {
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('en')
+  const [theme, setTheme] = useState<'light' | 'dark'>('light')
   const [page, setPage] = useState<PageKey>(() =>
     typeof window !== 'undefined' ? parseRoute(window.location.pathname) : 'home',
   )
-  const [scrollStage, setScrollStage] = useState(0)
   const [mobileMenu, setMobileMenu] = useState(false)
-  const natureAudio = useNatureAudio()
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 })
 
-  // Unified Orchard Bucket + Dramatic Jump-Into-Bucket Animation
+  // Unified Basket + Jump-Into-Basket Animation
   const basketBtnRef = useRef<HTMLButtonElement>(null)
   const [basket, setBasket] = useState<Record<string, number>>({})
   const [basketOpen, setBasketOpen] = useState(false)
@@ -106,37 +88,14 @@ export default function App() {
   }, [lang])
 
   useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
+
+  useEffect(() => {
     const onPop = () => setPage(parseRoute(window.location.pathname))
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
-
-  // Preload all scroll sequence scenes so scroll crossfades are instant & silky
-  useEffect(() => {
-    const unique = new Set(Object.values(PAGE_SCROLL_SEQUENCES).flat())
-    unique.forEach((src) => {
-      const img = new Image()
-      img.src = src
-    })
-  }, [])
-
-  // Real Scroll-Driven Background Transition Listener
-  useEffect(() => {
-    setScrollStage(0)
-    const seq = PAGE_SCROLL_SEQUENCES[page] || PAGE_SCROLL_SEQUENCES.home
-    if (seq.length <= 1) return
-
-    const onScroll = () => {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll))
-      const idx = Math.min(seq.length - 1, Math.floor(progress * seq.length))
-      setScrollStage(idx)
-    }
-
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [page])
 
   const navigate = (next: PageKey) => {
     setPage(next)
@@ -148,7 +107,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  // Dramatic "Jump High & Fall Straight Into Bucket" Animation
   const handlePick = (
     id: string,
     delta: number,
@@ -174,12 +132,12 @@ export default function App() {
       window.setTimeout(() => {
         setBasketBounce(true)
         setLastAddedPop(`+${delta}`)
-        window.setTimeout(() => setBasketBounce(false), 450)
-        window.setTimeout(() => setLastAddedPop(null), 900)
-      }, 600)
+        window.setTimeout(() => setBasketBounce(false), 420)
+        window.setTimeout(() => setLastAddedPop(null), 850)
+      }, 540)
       window.setTimeout(() => {
         setFlyingItems((prev) => prev.filter((item) => item.id !== flyId))
-      }, 860)
+      }, 800)
     }
 
     setBasket((prev) => {
@@ -197,7 +155,6 @@ export default function App() {
     0,
   )
 
-  // Checkout directly to /api/orders so Super Admin Revenue, Profit & Stock update live!
   const submitBasket = async (e: React.FormEvent) => {
     e.preventDefault()
     setBErr(null)
@@ -232,17 +189,20 @@ export default function App() {
     { key: 'home', label: lang === 'hi' ? 'होम' : 'Home' },
     { key: 'products', label: lang === 'hi' ? 'उत्पाद' : 'Products' },
     { key: 'nursery', label: lang === 'hi' ? 'नर्सरी' : 'Nursery' },
-    { key: 'soil-test', label: lang === 'hi' ? 'मिट्टी लैब' : 'Soil Lab' },
+    { key: 'soil-test', label: lang === 'hi' ? 'मिट्टी जांच' : 'Soil Test' },
+    { key: 'smart-farm', label: lang === 'hi' ? 'स्मार्ट फार्म' : 'Smart Farm' },
+    { key: 'knowledge', label: lang === 'hi' ? 'किसान हब' : 'Farmer Hub' },
     { key: 'about', label: lang === 'hi' ? 'हमारे बारे में' : 'About' },
     { key: 'contact', label: lang === 'hi' ? 'संपर्क' : 'Contact' },
+    { key: 'admin', label: 'Admin' },
   ]
 
   if (page === 'admin') {
     return (
-      <div className="min-h-screen bg-[#F4F7F2] text-[#0E2A1D]">
-        <header className="sticky top-0 z-40 bg-[#0B1F14] text-white px-5 py-3.5 flex items-center justify-between">
+      <div className="min-h-screen bg-[#FBFCF8] text-[#0E2A1D]">
+        <header className="sticky top-0 z-40 bg-[#0E2A1D] text-white px-5 py-3 flex items-center justify-between">
           <button type="button" onClick={() => navigate('home')} className="cursor-pointer">
-            <NutrifieldLogo />
+            <NutrifieldLogo onDark />
           </button>
           <button
             type="button"
@@ -257,41 +217,28 @@ export default function App() {
     )
   }
 
-  const activeSequence = PAGE_SCROLL_SEQUENCES[page] || PAGE_SCROLL_SEQUENCES.home
-  const activeScene = activeSequence[Math.min(scrollStage, activeSequence.length - 1)]
-
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen w-full flex flex-col text-white selection:bg-[#F2B705] selection:text-[#0E2A1D]">
-        {/* Scroll-Driven Living Garden Backdrop + Butterflies */}
-        <LivingGardenBackdrop activeScene={activeScene} />
-
-        {/* Dramatic Jump-Into-Bucket Flying Thumbnail Layer */}
+      <div className="min-h-screen w-full flex flex-col bg-[#FBFCF8] text-[#0E2A1D] selection:bg-[#F2B705] selection:text-[#0E2A1D]">
+        {/* Fly-Into-Basket Arcing Thumbnail Layer */}
         <div className="pointer-events-none fixed inset-0 z-[95]" aria-hidden="true">
           <AnimatePresence>
             {flyingItems.map((item) => {
-              const peakY = Math.max(24, Math.min(item.fromY, item.toY) - 145)
+              const peakY = Math.max(20, Math.min(item.fromY, item.toY) - 125)
               const midX = (item.fromX + item.toX) / 2
               return (
                 <motion.div
                   key={item.id}
-                  initial={{
-                    x: item.fromX - 26,
-                    y: item.fromY - 26,
-                    scale: 0.9,
-                    rotate: 0,
-                    opacity: 1,
-                  }}
+                  initial={{ x: item.fromX - 22, y: item.fromY - 22, scale: 0.9, opacity: 1 }}
                   animate={{
-                    x: [item.fromX - 26, midX - 20, item.toX - 14],
-                    y: [item.fromY - 26, peakY, item.toY - 14],
-                    scale: [0.95, 1.3, 0.25],
-                    rotate: [0, 16, -12],
+                    x: [item.fromX - 22, midX - 18, item.toX - 12],
+                    y: [item.fromY - 22, peakY, item.toY - 12],
+                    scale: [0.95, 1.25, 0.25],
                     opacity: [1, 1, 0.15],
                   }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-                  className="fixed top-0 left-0 w-13 h-13 rounded-full overflow-hidden border-2 border-[#F2B705] shadow-[0_14px_34px_rgba(242,183,5,0.55)]"
+                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                  className="fixed top-0 left-0 w-11 h-11 rounded-full overflow-hidden border-2 border-[#14532D] shadow-lg"
                 >
                   <img src={item.image} alt="" className="w-full h-full object-cover" />
                 </motion.div>
@@ -300,8 +247,12 @@ export default function App() {
           </AnimatePresence>
         </div>
 
-        {/* PROPER STICKY HEADER */}
-        <header className="fixed top-0 inset-x-0 z-50 bg-[#06150D]/72 backdrop-blur-xl border-b border-white/12">
+        {/* CLEAN STICKY LIGHT HEADER (Client Palette #FBFCF8 + Live Gradient Scroll Progress Bar) */}
+        <header className="sticky top-0 z-50 bg-[#FBFCF8]/95 backdrop-blur-md border-b border-[#14532D]/12">
+          <motion.div
+            style={{ scaleX }}
+            className="fixed top-0 left-0 right-0 h-[3px] origin-left bg-gradient-to-r from-[#14532D] via-[#1E7A43] to-[#F2B705] z-[60]"
+          />
           <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <button
               type="button"
@@ -312,16 +263,16 @@ export default function App() {
               <NutrifieldLogo />
             </button>
 
-            <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold uppercase tracking-[0.12em]">
+            <nav className="hidden lg:flex items-center gap-5 text-sm font-semibold">
               {navLinks.map((item) => (
                 <button
                   key={item.key}
                   type="button"
                   onClick={() => navigate(item.key)}
-                  className={`py-1 transition-colors cursor-pointer ${
+                  className={`py-1.5 transition-colors cursor-pointer ${
                     page === item.key
-                      ? 'text-[#F2B705] border-b-2 border-[#F2B705]'
-                      : 'text-white/85 hover:text-white'
+                      ? 'text-[#14532D] border-b-2 border-[#F2B705]'
+                      : 'text-[#0E2A1D]/75 hover:text-[#14532D]'
                   }`}
                 >
                   {item.label}
@@ -330,37 +281,36 @@ export default function App() {
             </nav>
 
             <div className="flex items-center gap-2 shrink-0">
-              {/* Header Bucket Button (Bounces & Shakes When Product Drops In!) */}
               <div className="relative">
                 <motion.button
                   ref={basketBtnRef}
                   type="button"
                   animate={
                     basketBounce
-                      ? { scale: [1, 1.24, 0.92, 1.06, 1], rotate: [0, -10, 10, -4, 0] }
+                      ? { scale: [1, 1.2, 0.94, 1], rotate: [0, -8, 8, 0] }
                       : { scale: 1, rotate: 0 }
                   }
-                  transition={{ duration: 0.42 }}
+                  transition={{ duration: 0.38 }}
                   onClick={() => {
                     setBRef(null)
                     setBasketOpen(true)
                   }}
-                  aria-label="Open Orchard Bucket"
-                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-[#1E7A43] hover:bg-[#166235] border border-[#A3D65C]/55 text-white text-xs font-extrabold cursor-pointer shadow-lg transition-colors"
+                  aria-label="Open Basket"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full bg-[#14532D] hover:bg-[#1E7A43] text-white text-xs font-bold cursor-pointer transition-colors"
                 >
-                  <ShoppingBasket className="w-4 h-4 text-[#E5D3A1]" />
+                  <ShoppingBasket className="w-4 h-4 text-[#F2B705]" />
                   <span>{pickedCount}</span>
                   {pickedTotal > 0 && (
-                    <span className="hidden sm:inline text-[#E5D3A1]">· ₹{pickedTotal.toLocaleString('en-IN')}</span>
+                    <span className="hidden sm:inline text-[#A3D65C]">· ₹{pickedTotal.toLocaleString('en-IN')}</span>
                   )}
                 </motion.button>
                 <AnimatePresence>
                   {lastAddedPop && (
                     <motion.span
-                      initial={{ opacity: 0, y: 6, scale: 0.7 }}
-                      animate={{ opacity: 1, y: -22, scale: 1 }}
-                      exit={{ opacity: 0, y: -32 }}
-                      className="pointer-events-none absolute -top-1 right-2 px-2 py-0.5 rounded-full bg-[#A3D65C] text-[#0E2A1D] text-[10px] font-extrabold shadow"
+                      initial={{ opacity: 0, y: 4, scale: 0.7 }}
+                      animate={{ opacity: 1, y: -20, scale: 1 }}
+                      exit={{ opacity: 0, y: -28 }}
+                      className="pointer-events-none absolute -top-1 right-2 px-2 py-0.5 rounded-full bg-[#F2B705] text-[#0E2A1D] text-[10px] font-extrabold shadow"
                     >
                       {lastAddedPop}
                     </motion.span>
@@ -370,25 +320,18 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={natureAudio.toggle}
-                aria-label={natureAudio.playing ? 'Mute garden sound' : 'Play garden sound'}
-                className={`inline-flex items-center justify-center w-9 h-9 rounded-full border transition-colors cursor-pointer ${
-                  natureAudio.playing
-                    ? 'bg-[#1E7A43] border-[#A3D65C] text-white'
-                    : 'bg-white/10 border-white/20 text-white/80 hover:bg-white/20'
-                }`}
+                onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+                aria-label={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+                title={theme === 'light' ? 'Dark Mode' : 'Light Mode'}
+                className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#EEF5EA] hover:bg-[#14532D] hover:text-white border border-[#14532D]/15 text-[#14532D] transition-colors cursor-pointer"
               >
-                {natureAudio.playing ? (
-                  <Bird className="w-4 h-4 text-[#F2B705]" />
-                ) : (
-                  <VolumeX className="w-4 h-4" />
-                )}
+                {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-[#F2B705]" />}
               </button>
 
               <button
                 type="button"
                 onClick={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
-                className="min-h-[36px] px-3 rounded-full bg-white/10 hover:bg-[#F2B705] hover:text-[#0E2A1D] border border-white/20 text-xs font-bold transition-colors cursor-pointer"
+                className="min-h-[40px] px-3 rounded-full bg-[#EEF5EA] hover:bg-[#14532D] hover:text-white border border-[#14532D]/15 text-[#14532D] text-xs font-bold transition-colors cursor-pointer"
               >
                 {lang === 'en' ? 'हिन्दी' : 'EN'}
               </button>
@@ -396,8 +339,8 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setMobileMenu((v) => !v)}
-                aria-label="Toggle navigation menu"
-                className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/10 border border-white/20 text-white cursor-pointer"
+                aria-label="Toggle menu"
+                className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#EEF5EA] border border-[#14532D]/15 text-[#14532D] cursor-pointer"
               >
                 {mobileMenu ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               </button>
@@ -405,16 +348,16 @@ export default function App() {
           </div>
 
           {mobileMenu && (
-            <div className="lg:hidden bg-[#06150D]/95 backdrop-blur-2xl border-t border-white/12 px-5 py-4 flex flex-col gap-2">
+            <div className="lg:hidden bg-[#FBFCF8] border-t border-[#14532D]/12 px-4 py-3 flex flex-col gap-1 shadow-md">
               {navLinks.map((item) => (
                 <button
                   key={item.key}
                   type="button"
                   onClick={() => navigate(item.key)}
-                  className={`text-left px-3 py-2.5 rounded-xl text-xs font-bold uppercase tracking-[0.14em] cursor-pointer ${
+                  className={`text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer ${
                     page === item.key
-                      ? 'bg-[#1E7A43] text-white'
-                      : 'text-white/80 hover:bg-white/10'
+                      ? 'bg-[#14532D] text-white'
+                      : 'text-[#0E2A1D] hover:bg-[#EEF5EA]'
                   }`}
                 >
                   {item.label}
@@ -424,65 +367,126 @@ export default function App() {
           )}
         </header>
 
-        {/* ACTIVE PAGE CONTENT */}
-        <main className="relative z-10 flex-1">
-          {page === 'home' && (
-            <HomeView lang={lang} navigate={navigate} basket={basket} onPick={handlePick} />
-          )}
-          {page === 'products' && (
-            <ProductsView lang={lang} navigate={navigate} basket={basket} onPick={handlePick} />
-          )}
-          {page === 'nursery' && (
-            <NurseryView lang={lang} navigate={navigate} basket={basket} onPick={handlePick} />
-          )}
-          {page === 'soil-test' && <SoilLabView lang={lang} />}
-          {page === 'about' && <AboutView lang={lang} />}
-          {page === 'contact' && <ContactView lang={lang} />}
+        {/* ACTIVE PAGE CONTENT WITH SMOOTH PAGE TRANSITION */}
+        <main className="flex-1">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={page}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {page === 'home' && (
+                <HomeView lang={lang} navigate={navigate} basket={basket} onPick={handlePick} />
+              )}
+              {page === 'products' && (
+                <ProductsView lang={lang} navigate={navigate} basket={basket} onPick={handlePick} />
+              )}
+              {page === 'nursery' && (
+                <NurseryView lang={lang} navigate={navigate} basket={basket} onPick={handlePick} />
+              )}
+              {page === 'soil-test' && <SoilLabView lang={lang} />}
+              {page === 'smart-farm' && (
+                <SmartFarmView lang={lang} onOpenSoil={() => navigate('soil-test')} />
+              )}
+              {page === 'knowledge' && <FarmerHubView lang={lang} />}
+              {page === 'about' && <AboutView lang={lang} />}
+              {page === 'contact' && <ContactView lang={lang} />}
+            </motion.div>
+          </AnimatePresence>
         </main>
 
-        {/* COMPACT, SLEEK FOOTER (Smart Farmers Emblem + Clean Inline Links, Clear Above Floating Pills) */}
-        <footer className="relative z-10 border-t border-white/14 bg-[#06150D]/88 backdrop-blur-xl px-4 sm:px-6 pt-5 pb-20 text-white/80">
-          <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 text-xs">
-            <div className="flex items-center gap-3">
-              <SmartFarmersEmblem size="sm" />
-              <div className="leading-tight">
-                <p className="font-bold text-white">Nutrifield Agro Science Pvt. Ltd.</p>
-                <p className="text-[11px] text-white/60">Shimla, HP · Sonipat, Haryana</p>
+        {/* CLIENT-ONLY FOREST FOOTER (#0E2A1D) — ZERO Third-Party / Wims Branding */}
+        <footer className="bg-[#0E2A1D] text-white/85 px-4 sm:px-6 pt-8 pb-24 lg:pb-10">
+          <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pb-6 border-b border-white/12 text-xs">
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-3">
+                <SmartFarmersEmblem size="sm" />
+                <div>
+                  <p className="font-bold text-white text-sm">Nutrifield Agro Science</p>
+                  <p className="text-[11px] text-[#A3D65C]">Private Limited · Smart Farmers</p>
+                </div>
+              </div>
+              <p className="text-white/65 leading-relaxed">
+                Better crops, backed by science. Certified HDP nurseries, Lab-to-Soil testing, and precision nutrition.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="font-bold uppercase tracking-[0.14em] text-white mb-2">Quick Links</p>
+              <div className="grid grid-cols-2 gap-y-1.5 text-white/75">
+                {navLinks.map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => navigate(item.key)}
+                    className="text-left hover:text-[#F2B705] cursor-pointer"
+                  >
+                    {item.label}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/75">
-              {navLinks.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => navigate(item.key)}
-                  className="hover:text-[#F2B705] transition-colors cursor-pointer"
-                >
-                  {item.label}
-                </button>
-              ))}
+            <div className="space-y-1.5 text-white/75">
+              <p className="font-bold uppercase tracking-[0.14em] text-white mb-2">Contact Details</p>
+              <p>Sonipat, Haryana · Shimla, Himachal Pradesh</p>
+              <p>Phone: +91 98000 00000</p>
+              <p>Email: care@nutrifieldagro.in</p>
+              <p className="text-white/55">Mon – Sat · 9:00 AM – 6:00 PM</p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-white/65">
-              <span className="inline-flex items-center gap-1 text-[#A3D65C]">
-                <ShieldCheck className="w-3.5 h-3.5" /> DPDP 2023
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Lock className="w-3.5 h-3.5" /> Open-Meteo
-              </span>
-              <button
-                type="button"
-                onClick={() => navigate('admin')}
-                className="underline hover:text-[#F2B705] cursor-pointer"
-              >
-                Super Admin
-              </button>
+            <div className="space-y-1.5 text-white/75">
+              <p className="font-bold uppercase tracking-[0.14em] text-white mb-2">Trust &amp; Legal</p>
+              <p className="inline-flex items-center gap-1.5 text-[#A3D65C]">
+                <ShieldCheck className="w-3.5 h-3.5" /> DPDP Act 2023 Protected
+              </p>
+              <p className="inline-flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5" /> Weather data by Open-Meteo
+              </p>
+              <p>Grievance Officer: grievance@nutrifieldagro.in</p>
+              <p className="text-white/55">Privacy Policy · Terms of Use</p>
             </div>
+          </div>
+
+          <div className="max-w-6xl mx-auto pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/55">
+            <p>© {new Date().getFullYear()} Nutrifield Agro Science Private Limited. All rights reserved.</p>
+            <p>Sonipat, Haryana · Shimla, Himachal Pradesh</p>
           </div>
         </footer>
 
-        {/* Unified Bucket Checkout Modal */}
+        {/* MOBILE BOTTOM NAVIGATION BAR (48px Tap Targets — Direct From Client Prompt) */}
+        <nav
+          aria-label="Mobile quick navigation"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-[#FBFCF8] border-t border-[#14532D]/15 px-2 py-1 grid grid-cols-5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
+        >
+          {[
+            { key: 'home' as PageKey, label: 'Home', icon: Home },
+            { key: 'products' as PageKey, label: 'Products', icon: Package },
+            { key: 'soil-test' as PageKey, label: 'Soil Test', icon: FlaskConical },
+            { key: 'nursery' as PageKey, label: 'Nursery', icon: Sprout },
+            { key: 'contact' as PageKey, label: 'Contact', icon: Phone },
+          ].map((tab) => {
+            const Icon = tab.icon
+            const active = page === tab.key
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => navigate(tab.key)}
+                className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
+                  active ? 'text-[#14532D]' : 'text-[#0E2A1D]/55'
+                }`}
+              >
+                <Icon className={`w-4 h-4 ${active ? 'text-[#1E7A43]' : ''}`} />
+                <span>{tab.label}</span>
+              </button>
+            )
+          })}
+        </nav>
+
+        {/* Basket Checkout Modal */}
         <AnimatePresence>
           {basketOpen && (
             <motion.div
@@ -490,54 +494,52 @@ export default function App() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setBasketOpen(false)}
-              className="fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+              className="fixed inset-0 z-[80] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
             >
               <motion.div
-                initial={{ scale: 0.94, opacity: 0 }}
+                initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.95, opacity: 0 }}
+                exit={{ scale: 0.96, opacity: 0 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md rounded-2xl bg-[#081C11] border border-white/20 p-6 text-white space-y-4 shadow-2xl"
+                className="w-full max-w-md rounded-[14px] bg-white border border-[#14532D]/15 p-6 text-[#0E2A1D] space-y-4 shadow-2xl"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="font-heading text-xl font-semibold">Orchard Bucket</h3>
+                  <h3 className="font-heading text-xl font-semibold">Your Basket</h3>
                   <button
                     type="button"
                     onClick={() => setBasketOpen(false)}
-                    aria-label="Close bucket"
-                    className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center cursor-pointer"
+                    aria-label="Close basket"
+                    className="w-8 h-8 rounded-full bg-[#EEF5EA] flex items-center justify-center cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
                 {bRef ? (
-                  <div className="p-5 rounded-xl bg-[#14532D] text-center space-y-1.5">
-                    <CheckCircle2 className="w-7 h-7 text-[#A3D65C] mx-auto" />
+                  <div className="p-5 rounded-[14px] bg-[#EEF5EA] text-center space-y-1">
+                    <CheckCircle2 className="w-7 h-7 text-[#1E7A43] mx-auto" />
                     <p className="font-heading text-lg">Order Placed</p>
                     <p className="text-xs">
-                      Order Ref: <strong className="text-[#F2B705]">{bRef}</strong>
+                      Reference ID: <strong className="text-[#14532D]">{bRef}</strong>
                     </p>
                   </div>
                 ) : (
                   <form onSubmit={submitBasket} className="space-y-3">
-                    <div className="p-3 rounded-xl bg-white/8 text-xs space-y-1.5 max-h-36 overflow-y-auto">
+                    <div className="p-3 rounded-[12px] bg-[#EEF5EA] text-xs space-y-1.5 max-h-36 overflow-y-auto">
                       {pickedCount === 0 ? (
-                        <p className="text-white/70">
-                          Add blueberry packs, nutrition, or nursery saplings to your bucket.
-                        </p>
+                        <p className="text-[#0E2A1D]/70">Add products or saplings to your basket.</p>
                       ) : (
                         <>
                           {Object.entries(basket).map(([id, q]) => (
                             <div key={id} className="flex items-center justify-between gap-2">
-                              <span className="truncate">
+                              <span className="truncate font-medium">
                                 {ALL_BASKET_ITEMS[id]?.name || id} × {q}
                               </span>
-                              <span className="font-bold text-[#A3D65C] shrink-0">
+                              <span className="font-bold text-[#14532D] shrink-0">
                                 ₹{((ALL_BASKET_ITEMS[id]?.price || 240) * q).toLocaleString('en-IN')}
                               </span>
                             </div>
                           ))}
-                          <p className="text-sm font-extrabold text-[#F2B705] pt-1 border-t border-white/10">
+                          <p className="text-sm font-extrabold text-[#14532D] pt-1 border-t border-[#14532D]/15">
                             Total: ₹{pickedTotal.toLocaleString('en-IN')}
                           </p>
                         </>
@@ -549,7 +551,7 @@ export default function App() {
                       placeholder="Farmer / Buyer Name"
                       value={bName}
                       onChange={(e) => setBName(e.target.value)}
-                      className="w-full min-h-[40px] px-3.5 rounded-xl bg-white/10 border border-white/20 text-sm text-white"
+                      className="w-full min-h-[42px] px-3.5 rounded-[12px] bg-[#FBFCF8] border border-[#14532D]/20 text-sm"
                     />
                     <input
                       type="tel"
@@ -558,7 +560,7 @@ export default function App() {
                       placeholder="10-digit Mobile Number"
                       value={bPhone}
                       onChange={(e) => setBPhone(e.target.value)}
-                      className="w-full min-h-[40px] px-3.5 rounded-xl bg-white/10 border border-white/20 text-sm text-white"
+                      className="w-full min-h-[42px] px-3.5 rounded-[12px] bg-[#FBFCF8] border border-[#14532D]/20 text-sm"
                     />
                     <input
                       type="text"
@@ -566,9 +568,9 @@ export default function App() {
                       placeholder="Village / City & District"
                       value={bVillage}
                       onChange={(e) => setBVillage(e.target.value)}
-                      className="w-full min-h-[40px] px-3.5 rounded-xl bg-white/10 border border-white/20 text-sm text-white"
+                      className="w-full min-h-[42px] px-3.5 rounded-[12px] bg-[#FBFCF8] border border-[#14532D]/20 text-sm"
                     />
-                    <label className="flex items-start gap-2 text-xs text-white/80 cursor-pointer">
+                    <label className="flex items-start gap-2 text-xs text-[#0E2A1D]/80 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={bConsent}
@@ -577,11 +579,11 @@ export default function App() {
                       />
                       <span>I consent to Nutrifield contacting me about this order.</span>
                     </label>
-                    {bErr && <p className="text-xs text-red-300">{bErr}</p>}
+                    {bErr && <p className="text-xs font-semibold text-[#C0453A]">{bErr}</p>}
                     <button
                       type="submit"
                       disabled={bBusy}
-                      className="w-full min-h-[42px] rounded-full bg-[#1E7A43] hover:bg-[#166235] border border-[#A3D65C]/50 text-white font-bold text-xs uppercase tracking-[0.14em] cursor-pointer"
+                      className="w-full min-h-[46px] rounded-full bg-[#F2B705] hover:bg-[#e0a804] text-[#0E2A1D] font-bold text-sm cursor-pointer"
                     >
                       {bBusy ? 'Submitting...' : 'Confirm Order'}
                     </button>
@@ -595,13 +597,13 @@ export default function App() {
         {/* Bottom-Left Botanical Leaf "Ask" Widget */}
         <AskAiWidget lang={lang} />
 
-        {/* Bottom-Right Compact WhatsApp Pill */}
+        {/* Bottom-Right Floating WhatsApp Pill (Cleared Above Mobile Bottom Bar) */}
         <a
           href="https://wa.me/919800000000?text=Namaste%20Nutrifield%20Agro%20Science%2C%20I%20would%20like%20details%20on%20your%20orchard%20products%2C%20nursery%20%26%20soil%20lab."
           target="_blank"
           rel="noreferrer"
           aria-label="Chat on WhatsApp"
-          className="fixed right-3 sm:right-4 bottom-3 sm:bottom-4 z-50 inline-flex items-center gap-2 min-h-[38px] sm:min-h-[44px] px-3 sm:px-4 rounded-full bg-[#1E7A43] hover:bg-[#14532D] border border-white/25 text-white text-xs font-bold shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
+          className="fixed right-3 sm:right-4 bottom-20 lg:bottom-4 z-50 inline-flex items-center gap-2 min-h-[40px] sm:min-h-[44px] px-3 sm:px-4 rounded-full bg-[#1E7A43] hover:bg-[#14532D] text-white text-xs font-bold shadow-lg"
         >
           <MessageCircle className="w-4 h-4" />
           <span className="hidden sm:inline">WhatsApp</span>

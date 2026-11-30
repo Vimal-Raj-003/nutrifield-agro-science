@@ -65,7 +65,7 @@ export function AskAiWidget({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div className="fixed left-4 bottom-4 z-50">
+    <div className="fixed left-3 sm:left-4 bottom-20 lg:bottom-4 z-50">
       <AnimatePresence>
         {open && (
           <motion.div

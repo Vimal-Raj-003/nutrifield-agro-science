@@ -23,8 +23,8 @@
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
     font-family: "DM Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
-    background-color: #07160e;
-    color: #fbfcf8;
+    background-color: #fbfcf8;
+    color: #0e2a1d;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
@@ -52,8 +52,8 @@
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
-    background-color: #07160e;
-    color: #fbfcf8;
+    background-color: #fbfcf8;
+    color: #0e2a1d;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
@@ -84,4 +84,86 @@
   .animate-gentle-grow {
     animation: none !important;
   }
+}
+
+/* ==================== GLOBAL DARK MODE THEME (1-CLICK SWITCH) ==================== */
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background-color: #07140c !important;
+  color: #f3f7f2 !important;
+}
+
+html[data-theme="dark"] .bg-\[\#FBFCF8\],
+html[data-theme="dark"] .bg-\[\#FBFCF8\]\/95 {
+  background-color: #07140c !important;
+}
+
+html[data-theme="dark"] .bg-\[\#EEF5EA\],
+html[data-theme="dark"] .from-\[\#EEF5EA\] {
+  background-color: #0d2115 !important;
+  --tw-gradient-from: #0d2115 !important;
+}
+
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/95,
+html[data-theme="dark"] .bg-white\/85 {
+  background-color: #0e2418 !important;
+}
+
+html[data-theme="dark"] .text-\[\#0E2A1D\],
+html[data-theme="dark"] .text-\[\#14532D\] {
+  color: #eef5ea !important;
+}
+
+html[data-theme="dark"] .text-\[\#0E2A1D\]\/75,
+html[data-theme="dark"] .text-\[\#0E2A1D\]\/78,
+html[data-theme="dark"] .text-\[\#0E2A1D\]\/80,
+html[data-theme="dark"] .text-\[\#0E2A1D\]\/82,
+html[data-theme="dark"] .text-\[\#0E2A1D\]\/85,
+html[data-theme="dark"] .text-\[\#0E2A1D\]\/72,
+html[data-theme="dark"] .text-\[\#0E2A1D\]\/70,
+html[data-theme="dark"] .text-\[\#0E2A1D\]\/65 {
+  color: rgba(238, 245, 234, 0.78) !important;
+}
+
+html[data-theme="dark"] .text-\[\#1E7A43\] {
+  color: #a3d65c !important;
+}
+
+html[data-theme="dark"] .border-\[\#14532D\]\/12,
+html[data-theme="dark"] .border-\[\#14532D\]\/14,
+html[data-theme="dark"] .border-\[\#14532D\]\/15,
+html[data-theme="dark"] .border-\[\#14532D\]\/18,
+html[data-theme="dark"] .border-\[\#14532D\]\/20 {
+  border-color: rgba(163, 214, 92, 0.2) !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: #08180f !important;
+  color: #f3f7f2 !important;
+  border-color: rgba(163, 214, 92, 0.28) !important;
+}
+
+html[data-theme="dark"] .hero-sunlit-bg {
+  background: radial-gradient(ellipse 85% 65% at 85% 10%, rgba(30, 122, 67, 0.28) 0%, rgba(13, 33, 21, 0.75) 50%, #07140c 100%) !important;
+}
+
+html[data-theme="dark"] .popular-band-bg {
+  background: linear-gradient(180deg, #0b1c12 0%, #0f2618 50%, #0b1c12 100%) !important;
+}
+
+html[data-theme="dark"] .arch-grower-card {
+  background: linear-gradient(180deg, #10281a 0%, #0a1b11 100%) !important;
+}
+
+html[data-theme="dark"] .cal-apple-box {
+  background-color: rgba(192, 69, 58, 0.16) !important;
+}
+html[data-theme="dark"] .cal-berry-box {
+  background-color: rgba(47, 123, 232, 0.16) !important;
+}
+html[data-theme="dark"] .cal-persimmon-box {
+  background-color: rgba(201, 146, 46, 0.16) !important;
 }
