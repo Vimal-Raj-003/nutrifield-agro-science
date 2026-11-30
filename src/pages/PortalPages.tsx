@@ -253,7 +253,7 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
     <div className="w-full">
       {/* 1. TRUE FULL-VIEW EDGE-TO-EDGE HERO VIDEO — 16:9 HD on Desktop/Tablet, 9:16 Portrait on Mobile/iPhone */}
       <section className="relative z-20 w-full pt-16 bg-[#030A06]">
-        <div className="relative w-full h-[calc(100svh-120px)] min-h-[500px] bg-[#030A06] overflow-hidden">
+        <div className="relative w-full aspect-[478/850] max-h-[calc(100svh-176px)] md:aspect-auto md:h-[calc(100svh-120px)] md:min-h-[500px] bg-[#030A06] overflow-hidden">
           <video
             key={videoSrc}
             ref={heroVideoRef}
@@ -262,8 +262,8 @@ export function HomeView({ lang, navigate, basket, onPick }: SharedProps) {
             loop
             muted={muted}
             playsInline
-            className={`w-full h-full object-cover ${
-              isMobileView ? 'object-center' : 'object-top'
+            className={`w-full h-full ${
+              isMobileView ? 'object-contain object-top' : 'object-cover object-top'
             }`}
           />
         </div>
