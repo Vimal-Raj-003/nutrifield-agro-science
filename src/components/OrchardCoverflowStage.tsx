@@ -29,7 +29,7 @@ export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Prop
     if (paused) return
     const timer = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % items.length)
-    }, 4200)
+    }, 2400)
     return () => window.clearInterval(timer)
   }, [items.length, paused])
 
@@ -41,11 +41,7 @@ export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Prop
   const qty = basket[active.id] || 0
 
   return (
-    <div
-      className="space-y-6 select-none"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
+    <div className="space-y-6 select-none">
       {/* Top Label Bar */}
       <div className="flex items-center justify-between gap-4">
         <div>
@@ -133,6 +129,8 @@ export function OrchardCoverflowStage({ items, basket, onPick, onOpenAll }: Prop
                 <div className="absolute inset-x-4 bottom-4 flex justify-center">
                   <button
                     type="button"
+                    onMouseEnter={() => setPaused(true)}
+                    onMouseLeave={() => setPaused(false)}
                     onClick={(e) => {
                       e.stopPropagation()
                       onPick(item.id, item.step, item.image, e.currentTarget)
