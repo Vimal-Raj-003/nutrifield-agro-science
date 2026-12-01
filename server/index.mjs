@@ -12,8 +12,25 @@ const host = process.env.HOST || '0.0.0.0'
 const app = createApiApp()
 
 if (fs.existsSync(distDir)) {
-  app.use(express.static(distDir, { maxAge: '1d' }))
+  // Immutable long cache ONLY for Vite-hashed /assets/* files
+  app.use(
+    '/assets',
+    express.static(path.join(distDir, 'assets'), {
+      maxAge: '365d',
+      immutable: true,
+    }),
+  )
+  // Static media/images with short revalidation; NEVER cache index.html so mobile always gets latest deploy!
+  app.use(
+    express.static(distDir, {
+      index: false,
+      maxAge: '1h',
+    }),
+  )
   app.get('/{*splat}', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
+    res.setHeader('Pragma', 'no-cache')
+    res.setHeader('Expires', '0')
     res.sendFile(path.join(distDir, 'index.html'))
   })
 }
