@@ -27,8 +27,14 @@ if (fs.existsSync(distDir)) {
       maxAge: '1h',
     }),
   )
-  app.get('/{*splat}', (_req, res) => {
+  app.get('/{*splat}', (req, res) => {
+    const cookies = String(req.headers.cookie || '')
+    if (!cookies.includes('nf_v2_fresh=1')) {
+      res.setHeader('Clear-Site-Data', '"cache"')
+      res.setHeader('Set-Cookie', 'nf_v2_fresh=1; Path=/; Max-Age=31536000; SameSite=Lax')
+    }
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
+    res.setHeader('Surrogate-Control', 'no-store')
     res.setHeader('Pragma', 'no-cache')
     res.setHeader('Expires', '0')
     res.sendFile(path.join(distDir, 'index.html'))

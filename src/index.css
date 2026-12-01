@@ -80,8 +80,78 @@
   animation: gentleGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tactile Spring Press + Botanical Click Ripple on Every Button */
+button {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 200ms ease,
+    color 180ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+@keyframes nfRippleRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25);
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes nfRippleCore {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.65);
+    opacity: 0;
+  }
+}
+
+.nf-ripple-ring {
+  position: fixed;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 2.5px solid #f2b705;
+  box-shadow: 0 0 12px rgba(163, 214, 92, 0.55);
+  pointer-events: none;
+  animation: nfRippleRing 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.nf-ripple-core {
+  position: fixed;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(163, 214, 92, 0.55) 0%, rgba(30, 122, 67, 0) 72%);
+  pointer-events: none;
+  animation: nfRippleCore 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-gentle-grow {
+  .animate-gentle-grow,
+  .nf-ripple-ring,
+  .nf-ripple-core {
     animation: none !important;
   }
 }

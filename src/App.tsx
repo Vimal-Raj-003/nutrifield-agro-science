@@ -63,8 +63,26 @@ export default function App() {
     typeof window !== 'undefined' ? parseRoute(window.location.pathname) : 'home',
   )
   const [mobileMenu, setMobileMenu] = useState(false)
+  const [tapBursts, setTapBursts] = useState<Array<{ id: number; x: number; y: number }>>([])
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 })
+
+  // Global Tactile Botanical Click/Tap Burst on Every Button & Action Link
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null
+      if (!target || !target.closest('button, a[href]')) return
+      const id = Date.now() + Math.random()
+      const x = e.clientX
+      const y = e.clientY
+      setTapBursts((prev) => [...prev.slice(-6), { id, x, y }])
+      window.setTimeout(() => {
+        setTapBursts((prev) => prev.filter((b) => b.id !== id))
+      }, 560)
+    }
+    window.addEventListener('pointerdown', onPointerDown, { passive: true })
+    return () => window.removeEventListener('pointerdown', onPointerDown)
+  }, [])
 
   // Unified Basket + Jump-Into-Basket Animation
   const basketBtnRef = useRef<HTMLButtonElement>(null)
@@ -220,6 +238,16 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen w-full flex flex-col bg-[#FBFCF8] text-[#0E2A1D] selection:bg-[#F2B705] selection:text-[#0E2A1D]">
+        {/* Tactile Botanical Click/Tap Burst Layer */}
+        <div className="pointer-events-none fixed inset-0 z-[120]" aria-hidden="true">
+          {tapBursts.map((b) => (
+            <div key={b.id}>
+              <span className="nf-ripple-core" style={{ left: b.x, top: b.y }} />
+              <span className="nf-ripple-ring" style={{ left: b.x, top: b.y }} />
+            </div>
+          ))}
+        </div>
+
         {/* Fly-Into-Basket Arcing Thumbnail Layer */}
         <div className="pointer-events-none fixed inset-0 z-[95]" aria-hidden="true">
           <AnimatePresence>
@@ -263,21 +291,29 @@ export default function App() {
               <NutrifieldLogo />
             </button>
 
-            <nav className="hidden lg:flex items-center gap-5 text-sm font-semibold">
-              {navLinks.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => navigate(item.key)}
-                  className={`py-1.5 transition-colors cursor-pointer ${
-                    page === item.key
-                      ? 'text-[#14532D] border-b-2 border-[#F2B705]'
-                      : 'text-[#0E2A1D]/75 hover:text-[#14532D]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
+            <nav className="hidden lg:flex items-center gap-5 text-[14px] font-semibold">
+              {navLinks.map((item) => {
+                const active = page === item.key
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => navigate(item.key)}
+                    className={`relative py-2 transition-colors cursor-pointer ${
+                      active ? 'text-[#14532D] font-bold' : 'text-[#0E2A1D]/78 hover:text-[#14532D]'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="desktopNavUnderline"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute left-0 right-0 bottom-0 h-[2.5px] rounded-full bg-[#F2B705]"
+                      />
+                    )}
+                  </button>
+                )
+              })}
             </nav>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -346,6 +382,39 @@ export default function App() {
               </button>
             </div>
           </div>
+
+          {/* ALWAYS-VISIBLE MOBILE & TABLET TOP QUICK-NAV STRIP (Clear, Tap-Friendly, Scrollable) */}
+          <nav
+            aria-label="Mobile sections"
+            className="lg:hidden border-t border-[#14532D]/10 bg-[#FBFCF8]/95 px-3 py-2 overflow-x-auto no-scrollbar"
+          >
+            <div className="flex items-center gap-2 min-w-max">
+              {navLinks.map((item) => {
+                const active = page === item.key
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => navigate(item.key)}
+                    className={`relative inline-flex items-center justify-center min-h-[38px] px-3.5 rounded-full text-[13px] font-bold whitespace-nowrap cursor-pointer ${
+                      active
+                        ? 'text-white shadow-[0_4px_14px_rgba(20,83,45,0.28)]'
+                        : 'bg-[#EEF5EA] text-[#14532D] border border-[#14532D]/15 hover:bg-[#14532D]/10'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="mobileTopNavPill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#14532D] to-[#1E7A43]"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </nav>
 
           {mobileMenu && (
             <div className="lg:hidden bg-[#FBFCF8] border-t border-[#14532D]/12 px-4 py-3 flex flex-col gap-1 shadow-md">
