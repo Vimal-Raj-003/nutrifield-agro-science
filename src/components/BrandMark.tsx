@@ -1,16 +1,16 @@
 // Displays the client's EXACT uploaded Nutrifield wordmark (Blue "Nutri" + Green "field" + 2 leaves)
-// When placed on light #FBFCF8 header, nests inside a crisp deep-forest badge so mix-blend-screen renders cleanly.
+// Transparent PNG with zero background box — blends seamlessly on both Light and Dark themes.
 export function NutrifieldLogo({ onDark = false }: { dark?: boolean; compact?: boolean; onDark?: boolean } = {}) {
   return (
-    <div
-      className={`inline-flex items-center select-none ${
-        onDark ? '' : 'bg-[#0E2A1D] px-3 py-1.5 rounded-xl shadow-sm'
-      }`}
-    >
+    <div className="inline-flex items-center select-none">
       <img
-        src="/images/brand/nutrifield-logo.jpg"
+        src="/images/brand/nutrifield-logo.png"
         alt="Nutrifield Agro Science"
-        className="h-6 sm:h-7 w-auto object-contain mix-blend-screen brightness-110 contrast-115"
+        className={`h-7 sm:h-8 w-auto object-contain ${
+          onDark
+            ? 'drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]'
+            : 'drop-shadow-[0_1px_2px_rgba(14,42,29,0.14)]'
+        }`}
       />
     </div>
   )
